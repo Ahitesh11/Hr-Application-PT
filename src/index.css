@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+/* ── Scrollbar ── */
+.custom-scrollbar::-webkit-scrollbar { width: 4px; height: 4px; }
+.custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+.custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(219,39,119,0.25); border-radius: 99px; }
+.custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(219,39,119,0.5); }
+
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: #fdf2f8; }
+::-webkit-scrollbar-thumb { background: #fbcfe8; border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: #f9a8d4; }
+
+/* ── Smooth scroll ── */
+* { scroll-behavior: smooth; box-sizing: border-box; }
+
+/* ── Input autofill — keep it light, never dark ── */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #1e293b;
+  -webkit-box-shadow: 0 0 0px 1000px #fdf2f8 inset;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+/* ── Page fade-in ── */
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.page-enter { animation: fadeSlideUp 0.25s ease forwards; }
+
+/* ── Glass card ── */
+.glass {
+  background: rgba(255,255,255,0.7);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.8);
+}
