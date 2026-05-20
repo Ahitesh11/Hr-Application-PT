@@ -1,15 +1,15 @@
-import React, { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useAuth } from "../context/AuthContext";
 import { api } from "../services/api";
 import { LeaveFms } from "../types";
-import { Plus, Search, CheckCircle, Clock, AlertCircle, Loader2, Calendar, User, FileText, X, Image, Upload } from "lucide-react";
-import { cn } from "../lib/utils";
+import { Plus, Search, CheckCircle, AlertCircle, Loader2, Calendar, User, X, Upload } from "lucide-react";
+import { compressImage } from "../lib/utils";
 import { format } from "date-fns";
 
 const StatusBadge = ({ status }: { status: string }) => {
   const s = status || "Pending";
   const cfg =
-    s === "Work Done" ? { bg: "#fdf2f8", color: "#db2777", border: "#fbcfe8", label: "Approved" } :
+    s === "Work Done" ? { bg: "#eff6ff", color: "#1d4ed8", border: "#bfdbfe", label: "Approved" } :
     s === "Rejected"  ? { bg: "#fef2f2", color: "#dc2626", border: "#fecaca", label: "Rejected" } :
                         { bg: "#fffbeb", color: "#d97706", border: "#fde68a", label: "Pending" };
   return (
@@ -23,7 +23,7 @@ const StatusBadge = ({ status }: { status: string }) => {
   );
 };
 
-export const LeaveModule: React.FC = () => {
+export const LeaveModule = () => {
   const { user } = useAuth();
   const [data, setData] = useState<LeaveFms[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -50,34 +50,24 @@ export const LeaveModule: React.FC = () => {
     }
   };
 
-  useEffect(() => {
-    fetchData();
-  }, []);
+  useEffect(() => { fetchData(); }, []);
 
   useEffect(() => {
     if (formData.dateRequestedFrom && formData.dateRequestedTo) {
       const from = new Date(formData.dateRequestedFrom);
       const to = new Date(formData.dateRequestedTo);
       if (!isNaN(from.getTime()) && !isNaN(to.getTime())) {
-        const diffTime = to.getTime() - from.getTime();
-        const diffDays = (diffTime / (1000 * 60 * 60 * 24)) + 1;
-        if (diffDays > 1) {
-          setFormData(prev => ({ ...prev, noOfDays: diffDays }));
-        } else if (diffDays === 1) {
-          setFormData(prev => ({ ...prev, noOfDays: 1 }));
-        }
+        const diffDays = (to.getTime() - from.getTime()) / (1000 * 60 * 60 * 24) + 1;
+        setFormData(prev => ({ ...prev, noOfDays: diffDays > 1 ? diffDays : 1 }));
       }
     }
   }, [formData.dateRequestedFrom, formData.dateRequestedTo]);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setFormData({ ...formData, medicalCertificate: reader.result as string });
-      };
-      reader.readAsDataURL(file);
+      const b64 = await compressImage(file);
+      setFormData(prev => ({ ...prev, medicalCertificate: b64 }));
     }
   };
 
@@ -129,12 +119,13 @@ export const LeaveModule: React.FC = () => {
             placeholder="Search leaves..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-pink-500 outline-none transition-all"
+            className="w-full pl-10 pr-4 py-2 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all"
           />
         </div>
         <button
           onClick={() => setIsFormOpen(true)}
-          className="w-full md:w-auto flex items-center justify-center gap-2 px-6 py-2.5 bg-pink-600 text-white font-bold rounded-xl hover:bg-pink-700 shadow-lg shadow-pink-100 transition-all active:scale-[0.98]"
+          className="w-full md:w-auto flex items-center justify-center gap-2 px-6 py-2.5 text-white font-bold rounded-xl shadow-lg shadow-blue-100 transition-all active:scale-[0.98]"
+          style={{ background: "linear-gradient(135deg, #1e3a8a, #1d4ed8)" }}
         >
           <Plus className="w-5 h-5" />
           Request Leave
@@ -143,8 +134,8 @@ export const LeaveModule: React.FC = () => {
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4 transition-all hover:shadow-md" style={{ borderTop: "4px solid #db2777" }}>
-          <div className="p-3 bg-pink-50 rounded-xl text-pink-600">
+        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4 transition-all hover:shadow-md" style={{ borderTop: "4px solid #1d4ed8" }}>
+          <div className="p-3 bg-blue-50 rounded-xl text-blue-600">
             <Calendar className="w-6 h-6" />
           </div>
           <div>
@@ -176,7 +167,7 @@ export const LeaveModule: React.FC = () => {
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="overflow-x-auto overflow-y-auto" style={{ maxHeight: "520px" }}>
           <table className="w-full text-left border-collapse min-w-[900px]">
-            <thead className="sticky top-0 z-10" style={{ background: "linear-gradient(135deg, #fff1f2, #fdf2f8)", borderBottom: "2px solid #fbcfe8" }}>
+            <thead className="sticky top-0 z-10" style={{ background: "linear-gradient(135deg, #eff6ff, #eef2ff)", borderBottom: "2px solid #bfdbfe" }}>
               <tr>
                 <th className="px-5 py-4 text-xs font-bold text-slate-500 whitespace-nowrap">Date/Time</th>
                 <th className="px-5 py-4 text-xs font-bold text-slate-500 whitespace-nowrap">Leave No</th>
@@ -191,7 +182,7 @@ export const LeaveModule: React.FC = () => {
               {isLoading ? (
                 <tr>
                   <td colSpan={7} className="px-5 py-12 text-center">
-                    <Loader2 className="w-8 h-8 animate-spin text-pink-600 mx-auto mb-2" />
+                    <Loader2 className="w-8 h-8 animate-spin text-blue-600 mx-auto mb-2" />
                     <p className="text-slate-500 font-medium">Fetching leave records...</p>
                   </td>
                 </tr>
@@ -201,14 +192,14 @@ export const LeaveModule: React.FC = () => {
                 </tr>
               ) : (
                 filteredData.map((item, idx) => (
-                  <tr key={idx} className="transition-colors hover:bg-pink-50/30 align-middle">
+                  <tr key={idx} className="transition-colors hover:bg-blue-50/30 align-middle">
                     <td className="px-5 py-4 text-xs text-slate-500 whitespace-nowrap">
                       {item.timestamp ? format(new Date(item.timestamp), "dd/MM/yy HH:mm") : "-"}
                     </td>
                     <td className="px-5 py-4 text-sm font-bold text-slate-800 whitespace-nowrap">{item.leaveNo}</td>
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-pink-500 to-rose-600 flex items-center justify-center text-white text-sm font-bold shrink-0 shadow-sm shadow-pink-100">
+                        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white text-sm font-bold shrink-0 shadow-sm shadow-blue-100">
                           {(item.nameOfEmployee || "?").charAt(0).toUpperCase()}
                         </div>
                         <div>
@@ -225,7 +216,7 @@ export const LeaveModule: React.FC = () => {
                         <div className="text-xs font-bold text-slate-700 whitespace-nowrap">
                           {item.dateRequestedFrom} <span className="text-slate-400 mx-1">→</span> {item.dateRequestedTo}
                         </div>
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-pink-50 text-pink-600 w-fit">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-600 w-fit">
                           {item.noOfDays} Day(s)
                         </span>
                       </div>
@@ -256,7 +247,7 @@ export const LeaveModule: React.FC = () => {
       {isFormOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
           <div className="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
-            <div className="p-6 border-b border-slate-100 flex items-center justify-between bg-pink-50/30">
+            <div className="p-6 border-b border-slate-100 flex items-center justify-between bg-blue-50/30">
               <div>
                 <h3 className="text-xl font-bold text-slate-900">Request Leave</h3>
                 <p className="text-xs text-slate-500 font-semibold">Submit your leave application</p>
@@ -269,14 +260,14 @@ export const LeaveModule: React.FC = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold text-slate-700 ml-1">From Date</label>
-                  <input type="date" required value={formData.dateRequestedFrom} onChange={e => setFormData({ ...formData, dateRequestedFrom: e.target.value })} className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-pink-500 outline-none font-medium text-sm transition-all" />
+                  <input type="date" required value={formData.dateRequestedFrom} onChange={e => setFormData({ ...formData, dateRequestedFrom: e.target.value })} className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none font-medium text-sm transition-all" />
                 </div>
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold text-slate-700 ml-1">To Date</label>
-                  <input type="date" required value={formData.dateRequestedTo} onChange={e => setFormData({ ...formData, dateRequestedTo: e.target.value })} className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-pink-500 outline-none font-medium text-sm transition-all" />
+                  <input type="date" required value={formData.dateRequestedTo} onChange={e => setFormData({ ...formData, dateRequestedTo: e.target.value })} className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none font-medium text-sm transition-all" />
                 </div>
               </div>
-              
+
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-slate-700 ml-1">Number of Days</label>
                 <input type="number" step="0.5" required value={formData.noOfDays} onChange={e => setFormData({ ...formData, noOfDays: parseFloat(e.target.value) })} className="w-full px-4 py-2.5 bg-slate-100 border border-slate-200 rounded-xl font-bold text-sm text-slate-600" readOnly />
@@ -284,20 +275,20 @@ export const LeaveModule: React.FC = () => {
 
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-slate-700 ml-1">Leave Reason</label>
-                <textarea required placeholder="Briefly explain why you need leave..." value={formData.reasonForRequestedLeave} onChange={e => setFormData({ ...formData, reasonForRequestedLeave: e.target.value })} className="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-pink-500 outline-none h-28 resize-none transition-all text-sm font-medium"></textarea>
+                <textarea required placeholder="Briefly explain why you need leave..." value={formData.reasonForRequestedLeave} onChange={e => setFormData({ ...formData, reasonForRequestedLeave: e.target.value })} className="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none h-28 resize-none transition-all text-sm font-medium"></textarea>
               </div>
 
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-slate-700 ml-1">Medical Certificate (Optional)</label>
                 <div className="relative">
                   <input type="file" accept="image/*" onChange={handleFileChange} className="hidden" id="leave-upload" />
-                  <label htmlFor="leave-upload" className="flex items-center gap-3 px-4 py-2.5 bg-slate-50 border border-dashed border-slate-300 rounded-xl hover:bg-white hover:border-pink-400 cursor-pointer transition-all group">
-                    <Upload className="w-5 h-5 text-slate-400 group-hover:text-pink-500" />
-                    <span className="text-sm text-slate-600 font-medium">{formData.medicalCertificate ? "Image Selected" : "Upload Document"}</span>
+                  <label htmlFor="leave-upload" className="flex items-center gap-3 px-4 py-2.5 bg-slate-50 border border-dashed border-slate-300 rounded-xl hover:bg-white hover:border-blue-400 cursor-pointer transition-all group">
+                    <Upload className="w-5 h-5 text-slate-400 group-hover:text-blue-500" />
+                    <span className="text-sm text-slate-600 font-medium">{formData.medicalCertificate ? "Image Selected ✓" : "Upload Document"}</span>
                   </label>
                 </div>
                 {formData.medicalCertificate && (
-                  <div className="mt-3 w-20 h-20 rounded-2xl overflow-hidden border-2 border-pink-50 shadow-md relative group">
+                  <div className="mt-3 w-20 h-20 rounded-2xl overflow-hidden border-2 border-blue-100 shadow-md relative group">
                     <img src={formData.medicalCertificate} className="w-full h-full object-cover" />
                     <button type="button" onClick={() => setFormData({ ...formData, medicalCertificate: "" })} className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                       <X className="w-5 h-5 text-white" />
@@ -308,7 +299,7 @@ export const LeaveModule: React.FC = () => {
 
               <div className="pt-2 flex gap-3">
                 <button type="button" onClick={() => setIsFormOpen(false)} className="flex-1 py-3 bg-slate-100 text-slate-700 font-bold rounded-xl hover:bg-slate-200 transition-all text-sm">Cancel</button>
-                <button type="submit" disabled={isLoading} className="flex-1 py-3 bg-gradient-to-r from-pink-600 to-rose-600 text-white font-bold rounded-xl hover:opacity-90 shadow-lg shadow-pink-100 transition-all flex items-center justify-center gap-2 text-sm">
+                <button type="submit" disabled={isLoading} className="flex-1 py-3 text-white font-bold rounded-xl hover:opacity-90 shadow-lg shadow-blue-100 transition-all flex items-center justify-center gap-2 text-sm" style={{ background: "linear-gradient(135deg, #1e3a8a, #1d4ed8)" }}>
                   {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Submit Application"}
                 </button>
               </div>

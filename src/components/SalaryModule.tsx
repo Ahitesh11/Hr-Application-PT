@@ -1,12 +1,11 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 import { api } from "../services/api";
 import { SalaryRecord } from "../types";
-import { Search, Loader2, Download, IndianRupee, Eye } from "lucide-react";
-import { cn } from "../lib/utils";
+import { Search, Loader2, Eye } from "lucide-react";
 import { SalarySlip } from "./SalarySlip";
 
-export const SalaryModule: React.FC = () => {
+export const SalaryModule = () => {
   const { user } = useAuth();
   const [data, setData] = useState<SalaryRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -27,7 +26,7 @@ export const SalaryModule: React.FC = () => {
 
   useEffect(() => { fetchData(); }, []);
 
-  const filteredData = data.filter(item => 
+  const filteredData = data.filter(item =>
     item.employeeName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     item.employeeCode?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     item.month?.toLowerCase().includes(searchTerm.toLowerCase())
@@ -43,7 +42,7 @@ export const SalaryModule: React.FC = () => {
             placeholder="Search salary slips..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-2xl focus:ring-2 focus:ring-pink-500 outline-none transition-all font-medium text-sm"
+            className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none transition-all font-medium text-sm"
           />
         </div>
       </div>
@@ -51,7 +50,7 @@ export const SalaryModule: React.FC = () => {
       <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
         <div className="overflow-x-auto overflow-y-auto" style={{ maxHeight: "600px" }}>
           <table className="w-full text-left border-collapse">
-            <thead className="sticky top-0 z-10" style={{ background: "linear-gradient(135deg, #fff1f2, #fdf2f8)", borderBottom: "2px solid #fbcfe8" }}>
+            <thead className="sticky top-0 z-10" style={{ background: "linear-gradient(135deg, #eff6ff, #eef2ff)", borderBottom: "2px solid #bfdbfe" }}>
               <tr>
                 {["Employee Code", "Name", "Working Days", "Net Payable", "Month & Year", "Action"].map(h => (
                   <th key={h} className="px-6 py-4 text-xs font-bold text-slate-500 whitespace-nowrap text-center">{h}</th>
@@ -60,16 +59,16 @@ export const SalaryModule: React.FC = () => {
             </thead>
             <tbody className="divide-y divide-slate-50">
               {isLoading ? (
-                <tr><td colSpan={6} className="px-6 py-20 text-center"><Loader2 className="w-10 h-10 animate-spin text-pink-600 mx-auto mb-4" /><p className="text-slate-500 font-bold">Loading records...</p></td></tr>
+                <tr><td colSpan={6} className="px-6 py-20 text-center"><Loader2 className="w-10 h-10 animate-spin text-blue-600 mx-auto mb-4" /><p className="text-slate-500 font-bold">Loading records...</p></td></tr>
               ) : filteredData.length === 0 ? (
                 <tr><td colSpan={6} className="px-6 py-20 text-center text-slate-300 font-bold">No salary records found</td></tr>
               ) : (
                 filteredData.map((item, idx) => (
-                  <tr key={idx} className="hover:bg-pink-50/20 transition-colors align-middle">
+                  <tr key={idx} className="hover:bg-blue-50/20 transition-colors align-middle">
                     <td className="px-6 py-4 text-xs font-black text-slate-900 text-center">{item.employeeCode}</td>
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3 justify-center">
-                        <div className="w-9 h-9 rounded-xl bg-pink-500 text-white flex items-center justify-center font-bold text-sm shadow-sm shadow-pink-100">
+                        <div className="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm shadow-sm shadow-blue-100 text-white" style={{ background: "linear-gradient(135deg, #1d4ed8, #4f46e5)" }}>
                           {(item.employeeName || "?").charAt(0)}
                         </div>
                         <span className="text-sm font-bold text-slate-800">{item.employeeName}</span>
@@ -88,9 +87,10 @@ export const SalaryModule: React.FC = () => {
                       <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">{item.month} {item.year}</p>
                     </td>
                     <td className="px-6 py-4 text-center">
-                      <button 
+                      <button
                         onClick={() => setSelectedRecord(item)}
-                        className="inline-flex items-center gap-2 px-4 py-2 bg-slate-900 text-white rounded-xl hover:bg-pink-600 transition-all shadow-lg shadow-slate-100 group"
+                        className="inline-flex items-center gap-2 px-4 py-2 text-white rounded-xl transition-all shadow-lg shadow-blue-100 group"
+                        style={{ background: "linear-gradient(135deg, #1e3a8a, #1d4ed8)" }}
                       >
                         <Eye className="w-4 h-4 group-hover:scale-110 transition-transform" />
                         <span className="text-xs font-bold uppercase tracking-wider">View Slip</span>
@@ -105,9 +105,9 @@ export const SalaryModule: React.FC = () => {
       </div>
 
       {selectedRecord && (
-        <SalarySlip 
-          record={selectedRecord} 
-          onClose={() => setSelectedRecord(null)} 
+        <SalarySlip
+          record={selectedRecord}
+          onClose={() => setSelectedRecord(null)}
         />
       )}
     </div>

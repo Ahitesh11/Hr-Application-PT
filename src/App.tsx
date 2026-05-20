@@ -19,10 +19,18 @@ const AppContent: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-pink-50/20">
-        <div className="flex flex-col items-center gap-4">
-          <Loader2 className="w-12 h-12 animate-spin text-pink-600" />
-          <p className="text-slate-500 font-bold uppercase tracking-widest text-xs">Initializing Hr Portal...</p>
+      <div className="min-h-screen flex items-center justify-center" style={{ background: "linear-gradient(135deg, #eff6ff 0%, #f5f3ff 100%)" }}>
+        <div className="flex flex-col items-center gap-5">
+          <div className="flex items-baseline gap-0 leading-none">
+            <span className="text-4xl font-black" style={{ color: "#1d4ed8" }}>P</span>
+            <span className="text-4xl font-black" style={{ color: "#ea580c" }}>O</span>
+            <span className="text-4xl font-black" style={{ color: "#1d4ed8" }}>S</span>
+            <span className="text-4xl font-black" style={{ color: "#d97706" }}>S</span>
+            <span className="text-4xl font-black" style={{ color: "#1d4ed8" }}>H</span>
+            <span className="text-3xl font-black italic ml-2" style={{ color: "#7c3aed", fontFamily: "'Georgia', serif" }}>Town</span>
+          </div>
+          <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+          <p className="text-slate-400 font-bold uppercase tracking-widest text-[10px]">Initializing HR Portal...</p>
         </div>
       </div>
     );

@@ -3,23 +3,23 @@
 /* ── Scrollbar ── */
 .custom-scrollbar::-webkit-scrollbar { width: 4px; height: 4px; }
 .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-.custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(219,39,119,0.25); border-radius: 99px; }
-.custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(219,39,119,0.5); }
+.custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(30,64,175,0.25); border-radius: 99px; }
+.custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(30,64,175,0.5); }
 
 ::-webkit-scrollbar { width: 5px; height: 5px; }
-::-webkit-scrollbar-track { background: #fdf2f8; }
-::-webkit-scrollbar-thumb { background: #fbcfe8; border-radius: 99px; }
-::-webkit-scrollbar-thumb:hover { background: #f9a8d4; }
+::-webkit-scrollbar-track { background: #eff6ff; }
+::-webkit-scrollbar-thumb { background: #bfdbfe; border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: #93c5fd; }
 
 /* ── Smooth scroll ── */
 * { scroll-behavior: smooth; box-sizing: border-box; }
 
-/* ── Input autofill — keep it light, never dark ── */
+/* ── Input autofill ── */
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus {
   -webkit-text-fill-color: #1e293b;
-  -webkit-box-shadow: 0 0 0px 1000px #fdf2f8 inset;
+  -webkit-box-shadow: 0 0 0px 1000px #eff6ff inset;
   transition: background-color 5000s ease-in-out 0s;
 }
 
@@ -35,4 +35,9 @@ input:-webkit-autofill:focus {
   background: rgba(255,255,255,0.7);
   backdrop-filter: blur(12px);
   border: 1px solid rgba(255,255,255,0.8);
+}
+
+/* ── Sidebar nav glow ── */
+.sidebar-item-active {
+  box-shadow: 0 0 20px rgba(234,88,12,0.35), inset 0 1px 0 rgba(255,255,255,0.1);
 }

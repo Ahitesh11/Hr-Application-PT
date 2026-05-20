@@ -1,13 +1,11 @@
-import React, { useState, useEffect, useMemo } from "react";
+import { useState, useEffect } from "react";
 import { api } from "../services/api";
 import { PunchMissFms, LeaveFms, HolidayWorkingFms, OutsideAttendance, JoiningFms } from "../types";
-import { Loader2, CheckCircle, XCircle, Clock, AlertCircle, Image, RefreshCw } from "lucide-react";
+import { Loader2, CheckCircle, XCircle, AlertCircle, RefreshCw } from "lucide-react";
 import { cn } from "../lib/utils";
 import { format } from "date-fns";
-import { useAuth } from "../context/AuthContext";
 
-export const ApprovalModule: React.FC = () => {
-  const { user } = useAuth();
+export const ApprovalModule = () => {
   const [punchMissData, setPunchMissData] = useState<PunchMissFms[]>([]);
   const [leaveData, setLeaveData] = useState<LeaveFms[]>([]);
   const [holidayData, setHolidayData] = useState<HolidayWorkingFms[]>([]);
@@ -93,7 +91,9 @@ export const ApprovalModule: React.FC = () => {
             key={tab.id}
             onClick={() => setActiveSubTab(tab.id as any)}
             className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all shadow-sm"
-            style={activeSubTab === tab.id ? { background: "#db2777", color: "white" } : { background: "white", color: "#64748b", border: "1px solid #e2e8f0" }}
+            style={activeSubTab === tab.id
+              ? { background: "linear-gradient(135deg,#1e3a8a,#1d4ed8)", color: "white", boxShadow: "0 4px 12px rgba(30,64,175,0.3)" }
+              : { background: "white", color: "#64748b", border: "1px solid #e2e8f0" }}
           >
             {tab.label}
             {tab.count > 0 && (
@@ -103,7 +103,7 @@ export const ApprovalModule: React.FC = () => {
             )}
           </button>
         ))}
-        <button onClick={fetchData} disabled={isLoading} className="p-2.5 bg-white border border-slate-200 text-pink-600 rounded-xl hover:bg-pink-50 transition-all disabled:opacity-50 ml-auto">
+        <button onClick={fetchData} disabled={isLoading} className="p-2.5 bg-white border border-slate-200 text-blue-600 rounded-xl hover:bg-blue-50 transition-all disabled:opacity-50 ml-auto">
           <RefreshCw className={cn("w-5 h-5", isLoading && "animate-spin")} />
         </button>
       </div>
@@ -111,7 +111,7 @@ export const ApprovalModule: React.FC = () => {
       <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden transition-all hover:shadow-md">
         <div className="overflow-x-auto overflow-y-auto" style={{ maxHeight: "550px" }}>
           <table className="w-full text-left border-collapse min-w-[900px]">
-            <thead className="sticky top-0 z-10" style={{ background: "linear-gradient(135deg, #fff1f2, #fdf2f8)", borderBottom: "2px solid #fbcfe8" }}>
+            <thead className="sticky top-0 z-10" style={{ background: "linear-gradient(135deg, #eff6ff, #eef2ff)", borderBottom: "2px solid #bfdbfe" }}>
               <tr>
                 <th className="px-6 py-4 text-xs font-bold text-slate-500 whitespace-nowrap">Details</th>
                 <th className="px-6 py-4 text-xs font-bold text-slate-500 whitespace-nowrap">Employee</th>
@@ -122,11 +122,11 @@ export const ApprovalModule: React.FC = () => {
             </thead>
             <tbody className="divide-y divide-slate-100">
               {isLoading ? (
-                <tr><td colSpan={5} className="px-6 py-20 text-center"><Loader2 className="w-10 h-10 animate-spin text-pink-600 mx-auto mb-4" /><p className="text-slate-500 font-medium">Fetching pending requests...</p></td></tr>
+                <tr><td colSpan={5} className="px-6 py-20 text-center"><Loader2 className="w-10 h-10 animate-spin text-blue-600 mx-auto mb-4" /><p className="text-slate-500 font-medium">Fetching pending requests...</p></td></tr>
               ) : (
                 <>
                   {activeSubTab === "leave" && (leaveData.length === 0 ? <tr><td colSpan={5} className="px-6 py-12 text-center text-slate-400">No pending leave requests</td></tr> : leaveData.map((item, idx) => (
-                    <tr key={idx} className="hover:bg-pink-50/20 align-middle">
+                    <tr key={idx} className="hover:bg-blue-50/20 align-middle">
                       <td className="px-6 py-4"><p className="text-sm font-bold text-slate-900">{item.leaveNo}</p><p className="text-[11px] font-semibold text-pink-600">{item.dateRequestedFrom} to {item.dateRequestedTo}</p></td>
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
@@ -136,28 +136,79 @@ export const ApprovalModule: React.FC = () => {
                       </td>
                       <td className="px-6 py-4"><p className="text-xs text-slate-600 leading-relaxed max-w-xs">{item.reasonForRequestedLeave}</p></td>
                       <td className="px-6 py-4 text-center"><StatusBadge status={item.status2} /></td>
-                      <td className="px-6 py-4 text-center"><button onClick={() => setSelectedRequest({ sheet: "Leave Fms", id: item.leaveNo, step: 2, rowIndex: item._row })} className="px-4 py-2 bg-pink-600 text-white text-xs font-bold rounded-xl hover:bg-pink-700 transition-all shadow-md shadow-pink-100">Take Action</button></td>
+                      <td className="px-6 py-4 text-center"><button onClick={() => setSelectedRequest({ sheet: "Leave Fms", id: item.leaveNo, step: 2, rowIndex: item._row })} className="px-4 py-2 bg-blue-700 text-white text-xs font-bold rounded-xl hover:bg-blue-800 transition-all shadow-md shadow-blue-100">Take Action</button></td>
                     </tr>
                   )))}
                   {/* ... other subtabs (simplified) ... */}
                   {activeSubTab === "punch" && punchMissData.map((item, idx) => (
-                    <tr key={idx} className="hover:bg-pink-50/20 align-middle">
+                    <tr key={idx} className="hover:bg-blue-50/20 align-middle">
                       <td className="px-6 py-4"><p className="text-sm font-bold text-slate-900">{item.pmNo}</p><p className="text-[11px] font-semibold text-slate-400">{item.date} ({item.inOut})</p></td>
                       <td className="px-6 py-4"><p className="text-sm font-bold text-slate-800">{item.name}</p></td>
                       <td className="px-6 py-4 text-xs text-slate-600">{item.reason}</td>
                       <td className="px-6 py-4 text-center"><StatusBadge status={item.status} /></td>
-                      <td className="px-6 py-4 text-center"><button onClick={() => setSelectedRequest({ sheet: "Punch Miss Fms", id: item.pmNo, step: 1, rowIndex: item._row })} className="px-4 py-2 bg-pink-600 text-white text-xs font-bold rounded-xl shadow-md">Action</button></td>
+                      <td className="px-6 py-4 text-center"><button onClick={() => setSelectedRequest({ sheet: "Punch Miss Fms", id: item.pmNo, step: 1, rowIndex: item._row })} className="px-4 py-2 bg-blue-700 text-white text-xs font-bold rounded-xl shadow-md">Action</button></td>
                     </tr>
                   ))}
                   {activeSubTab === "outside" && outsideAttendanceData.map((item, idx) => (
-                    <tr key={idx} className="hover:bg-pink-50/20 align-middle">
+                    <tr key={idx} className="hover:bg-blue-50/20 align-middle">
                       <td className="px-6 py-4"><p className="text-sm font-bold text-slate-900">{item.date}</p><p className="text-[11px] font-semibold text-slate-400">{item.time}</p></td>
                       <td className="px-6 py-4"><p className="text-sm font-bold text-slate-800">{item.nameOfEmployee}</p></td>
                       <td className="px-6 py-4 text-xs text-slate-600">{item.what}</td>
                       <td className="px-6 py-4 text-center"><StatusBadge status={item.status} /></td>
-                      <td className="px-6 py-4 text-center"><button onClick={() => setSelectedRequest({ sheet: "Outside Attendance", id: item.uniqueNo, step: 1, rowIndex: item._row })} className="px-4 py-2 bg-pink-600 text-white text-xs font-bold rounded-xl shadow-md">Action</button></td>
+                      <td className="px-6 py-4 text-center"><button onClick={() => setSelectedRequest({ sheet: "Outside Attendance", id: item.uniqueNo, step: 1, rowIndex: item._row })} className="px-4 py-2 bg-blue-700 text-white text-xs font-bold rounded-xl shadow-md">Action</button></td>
                     </tr>
                   ))}
+                  {activeSubTab === "holiday" && (holidayData.length === 0 ? (
+                    <tr><td colSpan={5} className="px-6 py-12 text-center text-slate-400 font-semibold">No pending holiday work requests</td></tr>
+                  ) : holidayData.map((item: any, idx) => (
+                    <tr key={idx} className="hover:bg-blue-50/20 align-middle">
+                      <td className="px-6 py-4"><p className="text-sm font-bold text-slate-900">{item.holidayDate || item.date}</p><p className="text-[11px] font-semibold text-slate-400">{item.dayName || item.hwNo}</p></td>
+                      <td className="px-6 py-4">
+                        <div className="flex items-center gap-3">
+                          <div className="w-9 h-9 rounded-xl bg-pink-100 flex items-center justify-center text-pink-600 text-sm font-bold">{(item.nameOfEmployee || "?").charAt(0)}</div>
+                          <div><p className="text-sm font-bold text-slate-800">{item.nameOfEmployee}</p><p className="text-[11px] text-slate-400 font-semibold">{item.employeeIdCode}</p></div>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 text-xs text-slate-600">{item.reasonForHolidayWork || item.reason || "—"}</td>
+                      <td className="px-6 py-4 text-center"><StatusBadge status={item.status2 || item.status} /></td>
+                      <td className="px-6 py-4 text-center"><button onClick={() => setSelectedRequest({ sheet: "Holiday Working Fms", id: item.hwNo, step: 2, rowIndex: item._row })} className="px-4 py-2 bg-blue-700 text-white text-xs font-bold rounded-xl hover:bg-blue-800 transition-all shadow-md shadow-blue-100">Take Action</button></td>
+                    </tr>
+                  )))}
+                  {activeSubTab === "leaving" && (joiningData.length === 0 ? (
+                    <tr><td colSpan={5} className="px-6 py-12 text-center text-slate-400 font-semibold">No pending leaving approvals</td></tr>
+                  ) : joiningData.map((item, idx) => (
+                    <tr key={idx} className="hover:bg-red-50/30 align-middle bg-red-50/10">
+                      <td className="px-6 py-4">
+                        <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-red-50 border border-red-100 rounded-xl">
+                          <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+                          <p className="text-sm font-black text-red-700">{item.dateOfLeaving}</p>
+                        </div>
+                        <p className="text-[11px] text-slate-400 font-semibold mt-1">Date of Leaving</p>
+                      </td>
+                      <td className="px-6 py-4">
+                        <div className="flex items-center gap-3">
+                          <div className="w-9 h-9 rounded-xl bg-red-100 flex items-center justify-center text-red-600 text-sm font-bold shrink-0">{(item.nameOfEmployee || "?").charAt(0)}</div>
+                          <div>
+                            <p className="text-sm font-bold text-slate-800">{item.nameOfEmployee}</p>
+                            <p className="text-[11px] text-slate-400 font-semibold">{item.employeeIdCode}&nbsp;·&nbsp;{item.designation}</p>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 text-xs text-slate-600 leading-relaxed max-w-xs">{item.reasonOfLeaving || "—"}</td>
+                      <td className="px-6 py-4 text-center">
+                        <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                          <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mr-1.5 animate-pulse" />Pending
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 text-center">
+                        <button onClick={() => setSelectedRequest({ sheet: "Joining Fms", id: item.employeeIdCode, step: 1, rowIndex: item._row })}
+                          className="px-4 py-2 bg-red-600 text-white text-xs font-bold rounded-xl hover:bg-red-700 transition-all shadow-md shadow-red-100">
+                          Process
+                        </button>
+                      </td>
+                    </tr>
+                  )))}
+
                 </>
               )}
             </tbody>
@@ -168,17 +219,17 @@ export const ApprovalModule: React.FC = () => {
       {selectedRequest && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
           <div className="bg-white w-full max-w-sm rounded-3xl shadow-2xl p-8 text-center animate-in fade-in zoom-in duration-200">
-            <div className="w-16 h-16 bg-pink-50 rounded-2xl flex items-center justify-center text-pink-600 mx-auto mb-4">
+            <div className="w-16 h-16 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-600 mx-auto mb-4">
               <AlertCircle className="w-8 h-8" />
             </div>
             <h3 className="text-xl font-bold text-slate-900 mb-1">Take Action</h3>
             <p className="text-slate-500 text-sm mb-8 font-semibold">Review and update the status for this request.</p>
 
             <div className="space-y-4 mb-8">
-              {(selectedRequest.sheet === "Outside Attendance" || selectedRequest.sheet === "Joining" || selectedRequest.sheet === "Punch Miss Fms") && (
+              {(selectedRequest.sheet === "Outside Attendance" || selectedRequest.sheet === "Punch Miss Fms") && (
                 <div className="space-y-3">
-                  <input placeholder="Planned Date/Time" type="text" onChange={e => setExtraFields({ ...extraFields, planned: e.target.value })} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-pink-500 outline-none font-bold text-sm" />
-                  <input placeholder="Delay Remark (if any)" type="text" onChange={e => setExtraFields({ ...extraFields, delay: e.target.value })} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-pink-500 outline-none font-bold text-sm" />
+                  <input placeholder="Planned Date/Time" type="text" onChange={e => setExtraFields({ ...extraFields, planned: e.target.value })} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none font-bold text-sm" />
+                  <input placeholder="Delay Remark (if any)" type="text" onChange={e => setExtraFields({ ...extraFields, delay: e.target.value })} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none font-bold text-sm" />
                 </div>
               )}
             </div>

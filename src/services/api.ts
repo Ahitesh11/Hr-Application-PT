@@ -147,6 +147,12 @@ export const api = {
     if (useMock) return true;
     const res = await callGas("submitJoining", data);
     return !!(res && res.success);
+  },
+
+  recordLeaving: async (rowIndex: number | undefined, employeeIdCode: string, dateOfLeaving: string, reasonOfLeaving: string): Promise<boolean> => {
+    if (useMock) return true;
+    const res = await callGas("recordLeaving", { rowIndex, employeeIdCode, dateOfLeaving, reasonOfLeaving });
+    return !!(res && res.success);
   }
 };
 
