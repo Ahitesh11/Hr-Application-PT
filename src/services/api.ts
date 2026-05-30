@@ -153,6 +153,54 @@ export const api = {
     if (useMock) return true;
     const res = await callGas("recordLeaving", { rowIndex, employeeIdCode, dateOfLeaving, reasonOfLeaving });
     return !!(res && res.success);
+  },
+
+  sendTelegramMessage: async (text: string): Promise<boolean> => {
+    const botToken = import.meta.env.VITE_TELEGRAM_BOT_TOKEN || "8639487102:AAEkSvy3PrnXfnJRlg-iSk-tr2Hs85Rg9HE";
+    let chatId = import.meta.env.VITE_TELEGRAM_CHAT_ID;
+    
+    if (!botToken) {
+      console.warn("Telegram Bot Token is missing.");
+      return false;
+    }
+
+    try {
+      // If Chat ID is not provided in .env, attempt to fetch it dynamically
+      if (!chatId) {
+        const updatesRes = await fetch(`https://api.telegram.org/bot${botToken}/getUpdates`);
+        const updatesData = await updatesRes.json();
+        
+        if (updatesData.ok && updatesData.result.length > 0) {
+          // Look at the latest update to find the chat ID
+          const lastUpdate = updatesData.result[updatesData.result.length - 1];
+          if (lastUpdate.message && lastUpdate.message.chat) {
+            chatId = lastUpdate.message.chat.id;
+          } else if (lastUpdate.my_chat_member && lastUpdate.my_chat_member.chat) {
+            chatId = lastUpdate.my_chat_member.chat.id;
+          }
+        }
+      }
+
+      if (!chatId) {
+        console.warn("Could not find a valid Chat ID. Make sure you have added the bot to the group and sent at least one message.");
+        return false;
+      }
+
+      const response = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chat_id: chatId,
+          text: text,
+          parse_mode: "Markdown"
+        }),
+      });
+      return response.ok;
+    } catch (error) {
+      console.error("Failed to send Telegram message:", error);
+      return false;
+    }
   }
 };
+
 

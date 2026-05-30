@@ -4,7 +4,7 @@ import { api } from "../services/api";
 import { Attendance } from "../types";
 import { Search, Loader2, Download } from "lucide-react";
 import { cn } from "../lib/utils";
-import { format, parseISO, isValid } from "date-fns";
+import { format, parseISO, isValid, parse } from "date-fns";
 
 export const AttendanceModule = () => {
   const { user } = useAuth();
@@ -26,22 +26,58 @@ export const AttendanceModule = () => {
 
   useEffect(() => { fetchData(); }, []);
 
+  // Parse a date string that could be in ISO, MM/dd/yyyy, or other common formats
+  const parseDate = (dateStr: string): Date | null => {
+    if (!dateStr || typeof dateStr !== 'string') return null;
+
+    // Try ISO first
+    try {
+      const isoDate = parseISO(dateStr);
+      if (isValid(isoDate)) return isoDate;
+    } catch (e) { }
+
+    // Try MM/dd/yyyy (e.g., 5/19/2026)
+    try {
+      const parsed = parse(dateStr, 'M/d/yyyy', new Date());
+      if (isValid(parsed)) return parsed;
+    } catch (e) { }
+
+    // Try dd/MM/yyyy
+    try {
+      const parsed = parse(dateStr, 'd/M/yyyy', new Date());
+      if (isValid(parsed)) return parsed;
+    } catch (e) { }
+
+    // Last resort: native Date parsing
+    const nativeDate = new Date(dateStr);
+    if (isValid(nativeDate)) return nativeDate;
+
+    return null;
+  };
+
   const formatValue = (val: string, type: 'date' | 'time') => {
     if (!val || typeof val !== 'string') return val;
-    if (val.includes('T') && val.includes('Z')) {
-      const date = parseISO(val);
-      if (isValid(date)) {
-        return type === 'date' ? format(date, "dd/MM/yyyy") : format(date, "h:mm a");
-      }
+
+    const date = parseDate(val);
+    if (date) {
+      return type === 'date' ? format(date, "dd/MM/yyyy") : format(date, "h:mm a");
     }
     return val;
   };
 
-  const filteredData = data.filter(item =>
-    item.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    item.empId?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    item.date?.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const getWeekday = (dateStr: string) => {
+    const date = parseDate(dateStr);
+    return date ? format(date, 'EEEE') : '';
+  };
+
+  // Filter: remove records with blank Employee ID AND apply search term
+  const filteredData = data
+    .filter(item => item.empId && item.empId.trim() !== "") // Exclude blank Employee ID
+    .filter(item =>
+      item.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      item.empId?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      item.date?.toLowerCase().includes(searchTerm.toLowerCase())
+    );
 
   return (
     <div className="space-y-6">
@@ -67,7 +103,7 @@ export const AttendanceModule = () => {
           <table className="w-full text-left border-collapse">
             <thead className="sticky top-0 z-10" style={{ background: "linear-gradient(135deg, #eff6ff, #eef2ff)", borderBottom: "2px solid #bfdbfe" }}>
               <tr>
-                {["Year", "Month", "Department", "Employee ID", "Name", "Designation", "Date", "In Time", "Out Time", "Working Hours"].map(h => (
+                {["Year", "Month", "Employee ID", "Name", "Designation", "Date", "Weekday", "In Time", "Out Time", "Working Hours"].map(h => (
                   <th key={h} className="px-6 py-4 text-xs font-bold text-slate-500 whitespace-nowrap text-center">{h}</th>
                 ))}
               </tr>
@@ -82,11 +118,11 @@ export const AttendanceModule = () => {
                   <tr key={idx} className="hover:bg-blue-50/20 transition-colors align-middle">
                     <td className="px-6 py-4 text-xs text-slate-500 text-center font-bold">{item.year}</td>
                     <td className="px-6 py-4 text-xs text-slate-500 text-center font-bold">{item.month}</td>
-                    <td className="px-6 py-4 text-xs text-slate-600 text-center font-semibold">{item.department}</td>
                     <td className="px-6 py-4 text-xs text-slate-900 text-center font-black">{item.empId}</td>
                     <td className="px-6 py-4 text-sm font-bold text-slate-800 text-center whitespace-nowrap">{item.name}</td>
                     <td className="px-6 py-4 text-xs text-slate-500 text-center font-medium">{item.designation}</td>
                     <td className="px-6 py-4 text-xs font-black text-blue-600 text-center whitespace-nowrap">{formatValue(item.date, 'date')}</td>
+                    <td className="px-6 py-4 text-xs text-slate-700 text-center font-semibold whitespace-nowrap">{getWeekday(item.date)}</td>
                     <td className="px-6 py-4 text-xs text-slate-600 text-center font-bold">{formatValue(item.in, 'time')}</td>
                     <td className="px-6 py-4 text-xs text-slate-600 text-center font-bold">{formatValue(item.out, 'time')}</td>
                     <td className="px-6 py-4 text-center">

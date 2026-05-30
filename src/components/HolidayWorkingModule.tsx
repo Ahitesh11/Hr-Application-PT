@@ -9,8 +9,8 @@ const StatusBadge = ({ status }: { status: string }) => {
   const s = status || "Pending";
   const cfg =
     s === "Work Done" ? { bg: "#eff6ff", color: "#1d4ed8", border: "#bfdbfe", label: "Approved" } :
-    s === "Rejected"  ? { bg: "#fef2f2", color: "#dc2626", border: "#fecaca", label: "Rejected" } :
-                        { bg: "#fffbeb", color: "#d97706", border: "#fde68a", label: "Pending" };
+      s === "Rejected" ? { bg: "#fef2f2", color: "#dc2626", border: "#fecaca", label: "Rejected" } :
+        { bg: "#fffbeb", color: "#d97706", border: "#fde68a", label: "Pending" };
   return (
     <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider" style={{ background: cfg.bg, color: cfg.color, border: `1px solid ${cfg.border}` }}>
       {cfg.label}
@@ -26,7 +26,7 @@ export const HolidayWorkingModule = () => {
   const [searchTerm, setSearchTerm] = useState("");
 
   const [formData, setFormData] = useState({
-    status1: "Holiday Working",
+    status1: "Full Day",           // default to Full Day
     workingDateFrom: format(new Date(), "yyyy-MM-dd"),
     workingDateTo: format(new Date(), "yyyy-MM-dd"),
     numberOfDays: 1,
@@ -153,11 +153,22 @@ export const HolidayWorkingModule = () => {
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
           <div className="bg-white w-full max-w-lg rounded-[32px] shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
             <div className="p-8 border-b border-slate-100 bg-blue-50/30 flex items-center justify-between">
-              <div><h3 className="text-xl font-black text-slate-900">Holiday Work Request</h3><p className="text-xs text-slate-500 font-bold mt-1 uppercase tracking-widest">Extra duty application</p></div>
+              <div><h3 className="text-xl font-black text-slate-900">Work From Home</h3><p className="text-xs text-slate-500 font-bold mt-1 uppercase tracking-widest"></p></div>
               <button onClick={() => setIsFormOpen(false)} className="p-2 hover:bg-white rounded-xl transition-colors shadow-sm"><X className="w-6 h-6 text-slate-400" /></button>
             </div>
             <form onSubmit={handleSubmit} className="p-8 space-y-6">
-              <div className="space-y-1.5"><label className="text-xs font-bold text-slate-500 ml-1">Work Type</label><select value={formData.status1} onChange={(e) => setFormData({ ...formData, status1: e.target.value })} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none font-bold text-sm"><option value="Holiday Working">Holiday Working</option><option value="Mgmt Salary Approval">Mgmt Salary Approval</option></select></div>
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-slate-500 ml-1">Work Type</label>
+                {/* Updated dropdown with Half Day / Full Day */}
+                <select
+                  value={formData.status1}
+                  onChange={(e) => setFormData({ ...formData, status1: e.target.value })}
+                  className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none font-bold text-sm"
+                >
+                  <option value="Half Day">Half Day</option>
+                  <option value="Full Day">Full Day</option>
+                </select>
+              </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1.5"><label className="text-xs font-bold text-slate-500 ml-1">Working From</label><input type="date" required value={formData.workingDateFrom} onChange={(e) => setFormData({ ...formData, workingDateFrom: e.target.value })} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none font-bold text-sm" /></div>
                 <div className="space-y-1.5"><label className="text-xs font-bold text-slate-500 ml-1">Working To</label><input type="date" required value={formData.workingDateTo} onChange={(e) => setFormData({ ...formData, workingDateTo: e.target.value })} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none font-bold text-sm" /></div>

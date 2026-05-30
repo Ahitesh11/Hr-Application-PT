@@ -86,6 +86,10 @@ export const LeaveModule = () => {
       } as any);
 
       if (success) {
+        // Send a telegram notification
+        const msg = `🔔 *New Leave Request*\n\n*Employee:* ${user?.name} (${user?.employeeId})\n*From:* ${formData.dateRequestedFrom}\n*To:* ${formData.dateRequestedTo}\n*Days:* ${formData.noOfDays}\n*Reason:* ${formData.reasonForRequestedLeave}`;
+        await api.sendTelegramMessage(msg);
+
         setIsFormOpen(false);
         setFormData({
           reasonForRequestedLeave: "",

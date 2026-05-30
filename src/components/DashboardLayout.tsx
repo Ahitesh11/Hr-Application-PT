@@ -36,7 +36,7 @@ const PosshLogo = ({ collapsed }: { collapsed: boolean }) => (
           style={{ color: "#c084fc", fontFamily: "'Georgia', 'Times New Roman', serif" }}>Town</span>
       </div>
       <p className="text-[8.5px] font-bold uppercase tracking-[0.15em] whitespace-nowrap" style={{ color: "#fca5a5" }}>
-        Home Decor Mall
+
       </p>
     </div>
   </div>
@@ -47,15 +47,15 @@ export const DashboardLayout = ({ children, activeTab, setActiveTab }: Dashboard
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   const menuItems = [
-    { id: "dashboard",          label: "Dashboard",        icon: LayoutDashboard, roles: ["Staf","Admin","HOD"] },
-    { id: "leave",              label: "Leave Requests",   icon: Calendar,        roles: ["Staf","Admin","HOD"] },
-    { id: "outside-attendance", label: "Outside Duty",     icon: MapPin,          roles: ["Staf","Admin","HOD"] },
-    { id: "punch-miss",         label: "Punch Miss",       icon: Clock,           roles: ["Staf","Admin","HOD"] },
-    { id: "attendance",         label: "View Attendance",  icon: Users,           roles: ["Staf","Admin","HOD"] },
-    { id: "salary",             label: "Salary Slips",     icon: CreditCard,      roles: ["Staf","Admin","HOD"] },
-    { id: "holiday",            label: "Holiday Work",     icon: Briefcase,       roles: ["Staf","Admin","HOD"] },
-    { id: "hr-approvals",       label: "All Approvals",    icon: Shield,          roles: ["Admin"] },
-    { id: "joining",            label: "Employee Joining", icon: UserPlus,        roles: ["Admin"] },
+    { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, roles: ["Staf", "Admin", "HOD"] },
+    { id: "leave", label: "Leave Requests", icon: Calendar, roles: ["Staf", "Admin", "HOD"] },
+    { id: "outside-attendance", label: "Outside Duty", icon: MapPin, roles: ["Staf", "Admin", "HOD"] },
+    { id: "punch-miss", label: "Punch Miss", icon: Clock, roles: ["Staf", "Admin", "HOD"] },
+    { id: "attendance", label: "View Attendance", icon: Users, roles: ["Staf", "Admin", "HOD"] },
+    { id: "salary", label: "Salary Slips", icon: CreditCard, roles: ["Admin", "HOD"] },
+    { id: "holiday", label: "Work From Home", icon: Briefcase, roles: ["Staf", "Admin", "HOD"] }, // ✅ changed
+    { id: "hr-approvals", label: "All Approvals", icon: Shield, roles: ["Admin"] },
+    { id: "joining", label: "Employee Joining", icon: UserPlus, roles: ["Admin"] },
   ];
 
   const filteredMenuItems = menuItems.filter(item => item.roles.includes(user?.role || "Staf"));
