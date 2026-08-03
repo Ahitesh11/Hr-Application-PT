@@ -255,8 +255,12 @@ function submitData(ss, sheetName, payload) {
   let idIdx = headers.findIndex(h => h.toLowerCase().includes('unique no') || h.toLowerCase().includes('uniqueno'));
   if (idIdx === -1) idIdx = headers.findIndex(h => h.toLowerCase().includes('no.'));
 
-  // Update existing row if Unique No matches
-  if (idIdx !== -1 && payload.uniqueNo) {
+  // Sheets that should always append new rows instead of updating existing ones
+  const appendOnlySheets = ['Outside Attendance', 'Punch Miss Fms', 'Leave Fms', 'Holiday Working Fms'];
+  const isAppendOnly = appendOnlySheets.includes(sheetName);
+
+  // Update existing row if Unique No matches (Skip for append-only forms)
+  if (!isAppendOnly && idIdx !== -1 && payload.uniqueNo) {
     let uniqueNoIdx = headers.findIndex(h => h.toLowerCase().includes('no.'));
     for (let i = index + 1; i < data.length; i++) {
       if (data[i][uniqueNoIdx].toString() === payload.uniqueNo.toString()) {
