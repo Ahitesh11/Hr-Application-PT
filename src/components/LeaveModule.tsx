@@ -42,7 +42,7 @@ export const LeaveModule = () => {
     setIsLoading(true);
     try {
       const result = await api.getLeaves(user?.role === "Admin" ? undefined : user?.employeeId);
-      setData((result || []).filter(d => d.timestamp && d.leaveNo));
+      setData((result || []).filter(d => d.timestamp));
     } catch (error) {
       console.error("Error fetching leave data:", error);
     } finally {
@@ -263,22 +263,22 @@ export const LeaveModule = () => {
             <form onSubmit={handleSubmit} className="p-6 space-y-5">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-700 ml-1">From Date</label>
+                  <label className="text-xs font-bold text-slate-700 ml-1">From Date <span className="text-red-400">*</span></label>
                   <input type="date" required value={formData.dateRequestedFrom} onChange={e => setFormData({ ...formData, dateRequestedFrom: e.target.value })} className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none font-medium text-sm transition-all" />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-700 ml-1">To Date</label>
+                  <label className="text-xs font-bold text-slate-700 ml-1">To Date <span className="text-red-400">*</span></label>
                   <input type="date" required value={formData.dateRequestedTo} onChange={e => setFormData({ ...formData, dateRequestedTo: e.target.value })} className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none font-medium text-sm transition-all" />
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700 ml-1">Number of Days</label>
+                <label className="text-xs font-bold text-slate-700 ml-1">Number of Days <span className="text-red-400">*</span></label>
                 <input type="number" step="0.5" required value={formData.noOfDays} onChange={e => setFormData({ ...formData, noOfDays: parseFloat(e.target.value) })} className="w-full px-4 py-2.5 bg-slate-100 border border-slate-200 rounded-xl font-bold text-sm text-slate-600" readOnly />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700 ml-1">Leave Reason</label>
+                <label className="text-xs font-bold text-slate-700 ml-1">Leave Reason <span className="text-red-400">*</span></label>
                 <textarea required placeholder="Briefly explain why you need leave..." value={formData.reasonForRequestedLeave} onChange={e => setFormData({ ...formData, reasonForRequestedLeave: e.target.value })} className="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none h-28 resize-none transition-all text-sm font-medium"></textarea>
               </div>
 

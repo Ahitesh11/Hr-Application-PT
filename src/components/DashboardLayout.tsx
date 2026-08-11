@@ -3,7 +3,7 @@ import { useAuth } from "../context/AuthContext";
 import {
   LayoutDashboard, Clock, Calendar, Briefcase, Users,
   CreditCard, LogOut, Menu, X, ChevronRight,
-  UserPlus, MapPin, Shield
+  UserPlus, MapPin, Shield, History
 } from "lucide-react";
 import { cn } from "../lib/utils";
 import { format } from "date-fns";
@@ -54,6 +54,7 @@ export const DashboardLayout = ({ children, activeTab, setActiveTab }: Dashboard
     { id: "attendance", label: "View Attendance", icon: Users, roles: ["Staf", "Admin", "HOD"] },
     { id: "salary", label: "Salary Slips", icon: CreditCard, roles: ["Admin", "HOD"] },
     { id: "holiday", label: "Work From Home", icon: Briefcase, roles: ["Staf", "Admin", "HOD"] }, // ✅ changed
+    { id: "history", label: "History", icon: History, roles: ["Staf", "Admin", "HOD"] },
     { id: "hr-approvals", label: "All Approvals", icon: Shield, roles: ["Admin"] },
     { id: "joining", label: "Employee Joining", icon: UserPlus, roles: ["Admin"] },
   ];

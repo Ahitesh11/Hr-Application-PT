@@ -487,7 +487,7 @@ export const SalaryIncrementModule: React.FC = () => {
                 {/* Step 1 — Employee Search */}
                 <div className="space-y-2">
                   <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest flex items-center gap-1.5">
-                    <User className="w-3 h-3 text-blue-500" /> Employee Code
+                    <User className="w-3 h-3 text-blue-500" /> Employee Code <span className="text-red-400">*</span>
                   </label>
                   <div className="relative">
                     <input
@@ -856,7 +856,7 @@ export const SalaryIncrementModule: React.FC = () => {
                 <>
                   <div className="space-y-2">
                     <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">
-                      {activeTab === 'hod' ? 'Proposed Increment Amount' : 'Approved Increment Amount'}
+                      {activeTab === 'hod' ? 'Proposed Increment Amount' : 'Approved Increment Amount'} <span className="text-red-400">*</span>
                     </label>
                     <div className="relative">
                       <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">₹</span>
@@ -872,7 +872,7 @@ export const SalaryIncrementModule: React.FC = () => {
                   </div>
                   <div className="space-y-2">
                     <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">
-                      {activeTab === 'hod' ? 'Performance Feedback' : 'Management Feedback'}
+                      {activeTab === 'hod' ? 'Performance Feedback' : 'Management Feedback'} <span className="text-red-400">*</span>
                     </label>
                     <textarea
                       required
@@ -887,7 +887,7 @@ export const SalaryIncrementModule: React.FC = () => {
                 <div className="space-y-4">
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-2">
-                      <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Increment Amount</label>
+                      <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Increment Amount <span className="text-red-400">*</span></label>
                       <input
                         required type="number"
                         value={actionData.incrementAmount}
@@ -914,7 +914,7 @@ export const SalaryIncrementModule: React.FC = () => {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Date of Increment</label>
+                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Date of Increment <span className="text-red-400">*</span></label>
                     <input
                       required type="date"
                       value={actionData.dateOfIncrement}
@@ -923,7 +923,7 @@ export const SalaryIncrementModule: React.FC = () => {
                     />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Next Increment (Months)</label>
+                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Next Increment (Months) <span className="text-red-400">*</span></label>
                     <input
                       required type="number"
                       value={actionData.nextIncrementNoOfMonth}
@@ -933,7 +933,7 @@ export const SalaryIncrementModule: React.FC = () => {
                     />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Final Note</label>
+                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Final Note <span className="text-red-400">*</span></label>
                     <textarea
                       required
                       value={actionData.note}

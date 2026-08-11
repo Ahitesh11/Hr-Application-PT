@@ -37,7 +37,7 @@ export const HolidayWorkingModule = () => {
     setIsLoading(true);
     try {
       const result = await api.getHolidayWorking(user?.role === "Admin" ? undefined : user?.employeeId);
-      setData((result || []).filter(d => d.timestamp && d.holidayWorkingNo));
+      setData((result || []).filter(d => d.timestamp));
     } catch (error) {
       console.error("Error fetching holiday working data:", error);
     } finally {
@@ -170,11 +170,11 @@ export const HolidayWorkingModule = () => {
                 </select>
               </div>
               <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1.5"><label className="text-xs font-bold text-slate-500 ml-1">Working From</label><input type="date" required value={formData.workingDateFrom} onChange={(e) => setFormData({ ...formData, workingDateFrom: e.target.value })} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none font-bold text-sm" /></div>
-                <div className="space-y-1.5"><label className="text-xs font-bold text-slate-500 ml-1">Working To</label><input type="date" required value={formData.workingDateTo} onChange={(e) => setFormData({ ...formData, workingDateTo: e.target.value })} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none font-bold text-sm" /></div>
+                <div className="space-y-1.5"><label className="text-xs font-bold text-slate-500 ml-1">Working From <span className="text-red-400">*</span></label><input type="date" required value={formData.workingDateFrom} onChange={(e) => setFormData({ ...formData, workingDateFrom: e.target.value })} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none font-bold text-sm" /></div>
+                <div className="space-y-1.5"><label className="text-xs font-bold text-slate-500 ml-1">Working To <span className="text-red-400">*</span></label><input type="date" required value={formData.workingDateTo} onChange={(e) => setFormData({ ...formData, workingDateTo: e.target.value })} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none font-bold text-sm" /></div>
               </div>
-              <div className="space-y-1.5"><label className="text-xs font-bold text-slate-500 ml-1">Total Days</label><input type="number" step="0.5" min="0.5" required value={formData.numberOfDays} onChange={(e) => setFormData({ ...formData, numberOfDays: parseFloat(e.target.value) })} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none font-bold text-sm" /></div>
-              <div className="space-y-1.5"><label className="text-xs font-bold text-slate-500 ml-1">Work Details</label><textarea required value={formData.workDoneReason} onChange={(e) => setFormData({ ...formData, workDoneReason: e.target.value })} className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none h-24 resize-none font-bold text-sm" placeholder="Explain the work to be performed..." /></div>
+              <div className="space-y-1.5"><label className="text-xs font-bold text-slate-500 ml-1">Total Days <span className="text-red-400">*</span></label><input type="number" step="0.5" min="0.5" required value={formData.numberOfDays} onChange={(e) => setFormData({ ...formData, numberOfDays: parseFloat(e.target.value) })} className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none font-bold text-sm" /></div>
+              <div className="space-y-1.5"><label className="text-xs font-bold text-slate-500 ml-1">Work Details <span className="text-red-400">*</span></label><textarea required value={formData.workDoneReason} onChange={(e) => setFormData({ ...formData, workDoneReason: e.target.value })} className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none h-24 resize-none font-bold text-sm" placeholder="Explain the work to be performed..." /></div>
               <div className="pt-4 flex gap-4"><button type="button" onClick={() => setIsFormOpen(false)} className="flex-1 py-4 bg-slate-100 text-slate-600 font-bold rounded-2xl hover:bg-slate-200 transition-all">Cancel</button><button type="submit" disabled={isLoading} className="flex-[2] py-4 text-white font-bold rounded-2xl hover:opacity-90 shadow-xl shadow-blue-100 transition-all flex items-center justify-center gap-3" style={{ background: "linear-gradient(135deg, #1e3a8a, #1d4ed8)" }}>{isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <><Send className="w-5 h-5" /> Submit Request</>}</button></div>
             </form>
           </div>

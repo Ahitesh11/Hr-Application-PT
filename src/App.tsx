@@ -11,6 +11,7 @@ import { SalaryModule } from "./components/SalaryModule";
 import { OutsideAttendanceModule } from "./components/OutsideAttendanceModule";
 import { JoiningModule } from "./components/JoiningModule";
 import { ApprovalModule } from "./components/ApprovalModule";
+import { HistoryModule } from "./components/HistoryModule";
 import { Loader2 } from "lucide-react";
 
 const AppContent: React.FC = () => {
@@ -60,6 +61,8 @@ const AppContent: React.FC = () => {
         return <OutsideAttendanceModule />;
       case "joining":
         return <JoiningModule />;
+      case "history":
+        return <HistoryModule />;
 
       default:
         return <DashboardHome onNavigate={setActiveTab} />;

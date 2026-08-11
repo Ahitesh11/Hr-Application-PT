@@ -6,6 +6,9 @@
 .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(30,64,175,0.25); border-radius: 99px; }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(30,64,175,0.5); }
 
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: #eff6ff; }
 ::-webkit-scrollbar-thumb { background: #bfdbfe; border-radius: 99px; }

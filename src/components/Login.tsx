@@ -140,7 +140,7 @@ export const Login = () => {
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-2">
-              <label className="text-xs font-bold text-slate-500 ml-1 uppercase tracking-wider">Employee ID</label>
+              <label className="text-xs font-bold text-slate-500 ml-1 uppercase tracking-wider">Employee ID <span className="text-red-400">*</span></label>
               <div className="relative group">
                 <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors">
                   <UserIcon className="w-4.5 h-4.5" style={{ width: "1.1rem", height: "1.1rem" }} />
@@ -157,7 +157,7 @@ export const Login = () => {
             </div>
 
             <div className="space-y-2">
-              <label className="text-xs font-bold text-slate-500 ml-1 uppercase tracking-wider">Password</label>
+              <label className="text-xs font-bold text-slate-500 ml-1 uppercase tracking-wider">Password <span className="text-red-400">*</span></label>
               <div className="relative group">
                 <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors">
                   <Lock className="w-4.5 h-4.5" style={{ width: "1.1rem", height: "1.1rem" }} />
