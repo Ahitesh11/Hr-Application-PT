@@ -69,6 +69,7 @@ export const PunchMissModule = () => {
         employeeId: user?.employeeId,
         name: user?.name,
         punchMissTime: formData.punchMissTime ? `${formData.punchMissTime} ${formData.ampm}` : "",
+        reason: formData.reason,
         image: formData.image
       };
       const success = await api.submitPunchMiss(payload as any);
@@ -85,9 +86,11 @@ export const PunchMissModule = () => {
   };
 
   const filteredData = useMemo(() => data.filter(item =>
+    item.status !== "Work Done" && (
     item.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     item.employeeId?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     item.pmNo?.toLowerCase().includes(searchTerm.toLowerCase())
+    )
   ), [data, searchTerm]);
 
   return (
