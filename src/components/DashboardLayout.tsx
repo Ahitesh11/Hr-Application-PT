@@ -2,11 +2,12 @@ import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import {
   LayoutDashboard, Clock, Calendar, Briefcase, Users,
-  CreditCard, LogOut, Menu, X, ChevronRight,
+  CreditCard, LogOut, Menu, X,
   UserPlus, MapPin, Shield, History
 } from "lucide-react";
 import { cn } from "../lib/utils";
 import { format } from "date-fns";
+import { useSidebarCounts } from "../hooks/useSidebarCounts";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -18,22 +19,22 @@ interface DashboardLayoutProps {
 const PosshLogo = ({ collapsed }: { collapsed: boolean }) => (
   <div className="flex items-center gap-3 min-w-0">
     {/* Icon mark */}
-    <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-lg shadow-black/30 relative overflow-hidden"
-      style={{ background: "linear-gradient(135deg, #1e3a8a 0%, #312e81 100%)", border: "1px solid rgba(255,255,255,0.15)" }}>
+    <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-md shadow-blue-200 relative overflow-hidden"
+      style={{ background: "linear-gradient(135deg, #3b82f6 0%, #6366f1 100%)", border: "1px solid rgba(255,255,255,0.4)" }}>
       <div className="absolute inset-0 opacity-20"
         style={{ backgroundImage: "radial-gradient(circle at 70% 30%, white 1px, transparent 1px)", backgroundSize: "8px 8px" }} />
-      <span className="relative text-xl font-black leading-none" style={{ color: "#fbbf24", textShadow: "0 0 12px rgba(251,191,36,0.6)" }}>P</span>
+      <span className="relative text-xl font-black leading-none" style={{ color: "#fde68a" }}>P</span>
     </div>
     {/* Brand text */}
     <div className={cn("transition-all duration-300 min-w-0 overflow-hidden", collapsed ? "md:w-0 md:opacity-0 lg:w-auto lg:opacity-100" : "")}>
       <div className="flex items-baseline gap-0 leading-none mb-0.5 whitespace-nowrap">
-        <span className="text-[17px] font-black tracking-tight" style={{ color: "#60a5fa" }}>P</span>
+        <span className="text-[17px] font-black tracking-tight" style={{ color: "#2563eb" }}>P</span>
         <span className="text-[17px] font-black tracking-tight" style={{ color: "#f97316" }}>O</span>
-        <span className="text-[17px] font-black tracking-tight" style={{ color: "#60a5fa" }}>S</span>
-        <span className="text-[17px] font-black tracking-tight" style={{ color: "#fbbf24" }}>S</span>
-        <span className="text-[17px] font-black tracking-tight" style={{ color: "#60a5fa" }}>H</span>
+        <span className="text-[17px] font-black tracking-tight" style={{ color: "#2563eb" }}>S</span>
+        <span className="text-[17px] font-black tracking-tight" style={{ color: "#f59e0b" }}>S</span>
+        <span className="text-[17px] font-black tracking-tight" style={{ color: "#2563eb" }}>H</span>
         <span className="text-[16px] font-black italic ml-1.5"
-          style={{ color: "#c084fc", fontFamily: "'Georgia', 'Times New Roman', serif" }}>Town</span>
+          style={{ color: "#9333ea", fontFamily: "'Georgia', 'Times New Roman', serif" }}>Town</span>
       </div>
       <p className="text-[8.5px] font-bold uppercase tracking-[0.15em] whitespace-nowrap" style={{ color: "#fca5a5" }}>
 
@@ -45,6 +46,7 @@ const PosshLogo = ({ collapsed }: { collapsed: boolean }) => (
 export const DashboardLayout = ({ children, activeTab, setActiveTab }: DashboardLayoutProps) => {
   const { user, logout } = useAuth();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const counts = useSidebarCounts(user, activeTab);
 
   const menuItems = [
     { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, roles: ["Staf", "Admin", "HOD"] },
@@ -75,7 +77,7 @@ export const DashboardLayout = ({ children, activeTab, setActiveTab }: Dashboard
       {/* Mobile overlay */}
       {isSidebarOpen && (
         <div
-          className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] md:hidden"
+          className="fixed inset-0 bg-slate-900/30 backdrop-blur-sm z-[60] md:hidden"
           onClick={() => setIsSidebarOpen(false)}
         />
       )}
@@ -88,24 +90,21 @@ export const DashboardLayout = ({ children, activeTab, setActiveTab }: Dashboard
           : "w-64 -translate-x-full md:translate-x-0 md:w-20 lg:w-64"
       )}
         style={{
-          background: "linear-gradient(180deg, #0f172a 0%, #1e1b4b 45%, #1e3a8a 100%)",
-          borderRight: "1px solid rgba(255,255,255,0.06)",
-          boxShadow: "4px 0 24px rgba(0,0,0,0.4)"
+          background: "linear-gradient(180deg, #ffffff 0%, #f8faff 55%, #eef4ff 100%)",
+          borderRight: "1px solid #e2e8f0",
+          boxShadow: "2px 0 16px rgba(15,23,42,0.05)"
         }}>
 
-        {/* Subtle background pattern */}
-        <div className="absolute inset-0 pointer-events-none opacity-[0.04]"
-          style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\")" }} />
 
         {/* Logo area */}
         <div className="px-4 py-5 flex items-center justify-between shrink-0 relative"
-          style={{ borderBottom: "1px solid rgba(255,255,255,0.08)" }}>
+          style={{ borderBottom: "1px solid #eef2f7" }}>
           <PosshLogo collapsed={isCollapsed} />
           <button
             onClick={() => setIsSidebarOpen(false)}
             className="p-1.5 rounded-lg transition-colors md:hidden ml-auto"
-            style={{ background: "rgba(255,255,255,0.08)" }}>
-            <X className="w-4 h-4 text-slate-300" />
+            style={{ background: "#f1f5f9" }}>
+            <X className="w-4 h-4 text-slate-500" />
           </button>
         </div>
 
@@ -114,46 +113,56 @@ export const DashboardLayout = ({ children, activeTab, setActiveTab }: Dashboard
           "px-4 pt-4 pb-1 transition-opacity",
           isCollapsed ? "md:opacity-0 lg:opacity-100" : ""
         )}>
-          <p className="text-[9px] font-black uppercase tracking-[0.2em] text-slate-500">Navigation</p>
         </div>
 
         {/* Nav */}
         <nav className="flex-1 px-3 py-2 space-y-0.5 overflow-y-auto custom-scrollbar">
           {filteredMenuItems.map((item) => {
             const isActive = activeTab === item.id;
+            const pending = counts[item.id] || 0;
             return (
               <button
                 key={item.id}
+                title={pending ? `${item.label} — ${pending} pending` : item.label}
                 onClick={() => handleTabChange(item.id)}
                 className={cn(
-                  "w-full flex items-center gap-3 px-3.5 py-3 rounded-xl transition-all group relative overflow-hidden",
-                  isActive ? "sidebar-item-active" : "hover:bg-white/5"
+                  "w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all group relative overflow-hidden",
+                  isActive ? "sidebar-item-active" : "hover:bg-blue-50/70"
                 )}
                 style={isActive
-                  ? { background: "linear-gradient(135deg, #ea580c 0%, #dc2626 100%)" }
+                  ? { background: "linear-gradient(135deg, #fff4ec 0%, #ffe9dc 100%)" }
                   : {}}
               >
                 {isActive && (
-                  <>
-                    <div className="absolute inset-0 opacity-10"
-                      style={{ backgroundImage: "radial-gradient(circle at 20% 50%, white 1px, transparent 1px)", backgroundSize: "10px 10px" }} />
-                    <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 rounded-r-full bg-white/60" />
-                  </>
+                  <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 rounded-r-full bg-orange-500" />
                 )}
-                <item.icon className={cn(
-                  "w-4.5 h-4.5 shrink-0 relative z-10 transition-colors",
-                  isActive ? "text-white" : "text-slate-400 group-hover:text-blue-300"
-                )} style={{ width: "1.1rem", height: "1.1rem" }} />
+                <span className="relative shrink-0 z-10">
+                  <item.icon className={cn(
+                    "transition-colors",
+                    isActive ? "text-orange-600" : "text-slate-400 group-hover:text-blue-600"
+                  )} style={{ width: "1.1rem", height: "1.1rem" }} />
+                  {/* Collapsed (icon-only) sidebar: pending dot on the icon */}
+                  {pending > 0 && (
+                    <span className={cn(
+                      "absolute -top-1 -right-1 w-2 h-2 rounded-full bg-orange-500 ring-2 ring-white hidden",
+                      isCollapsed && "md:block lg:hidden"
+                    )} />
+                  )}
+                </span>
                 <span className={cn(
                   "text-sm font-semibold relative z-10 transition-all whitespace-nowrap",
-                  isActive ? "text-white" : "text-slate-400 group-hover:text-slate-200",
+                  isActive ? "text-orange-700" : "text-slate-600 group-hover:text-slate-900",
                   isCollapsed ? "md:opacity-0 md:w-0 lg:opacity-100 lg:w-auto" : ""
                 )}>{item.label}</span>
-                {isActive && (
-                  <ChevronRight className={cn(
-                    "w-4 h-4 ml-auto relative z-10 text-white/70",
-                    isCollapsed ? "md:opacity-0 lg:opacity-100" : ""
-                  )} />
+
+                {/* Pending count */}
+                {pending > 0 && (
+                  <span className={cn(
+                    "ml-auto min-w-[20px] h-5 px-1.5 inline-flex items-center justify-center rounded-full text-[10.5px] font-bold bg-orange-500 text-white shadow-sm shadow-orange-200 relative z-10",
+                    isCollapsed ? "md:hidden lg:inline-flex" : ""
+                  )}>
+                    {pending > 99 ? "99+" : pending}
+                  </span>
                 )}
               </button>
             );
@@ -161,25 +170,25 @@ export const DashboardLayout = ({ children, activeTab, setActiveTab }: Dashboard
         </nav>
 
         {/* User + Logout */}
-        <div className="p-3 shrink-0" style={{ borderTop: "1px solid rgba(255,255,255,0.08)" }}>
+        <div className="p-3 shrink-0" style={{ borderTop: "1px solid #eef2f7" }}>
           <div className={cn(
             "flex items-center gap-3 mb-2 px-2 py-2 rounded-xl",
             isCollapsed ? "md:justify-center lg:justify-start" : "",
-          )} style={{ background: "rgba(255,255,255,0.05)" }}>
-            <div className="w-9 h-9 rounded-xl flex items-center justify-center font-black text-white shrink-0 text-sm shadow-lg"
-              style={{ background: "linear-gradient(135deg, #1d4ed8, #4f46e5)", border: "2px solid rgba(255,255,255,0.15)" }}>
+          )} style={{ background: "#f1f5f9", border: "1px solid #e2e8f0" }}>
+            <div className="w-9 h-9 rounded-xl flex items-center justify-center font-black text-white shrink-0 text-sm shadow-sm"
+              style={{ background: "linear-gradient(135deg, #3b82f6, #6366f1)", border: "2px solid #ffffff" }}>
               {user?.name.charAt(0).toUpperCase()}
             </div>
             <div className={cn("flex-1 min-w-0", isCollapsed ? "md:opacity-0 md:hidden lg:opacity-100 lg:block" : "")}>
-              <p className="text-sm font-bold text-slate-200 truncate">{user?.name}</p>
-              <p className="text-[9px] font-bold uppercase tracking-widest" style={{ color: "#fbbf24" }}>{user?.role}</p>
+              <p className="text-sm font-bold text-slate-800 truncate">{user?.name}</p>
+              <p className="text-[9px] font-bold uppercase tracking-widest" style={{ color: "#d97706" }}>{user?.role}</p>
             </div>
           </div>
           <button
             onClick={logout}
             className={cn(
               "w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all group",
-              "text-slate-400 hover:text-red-300 hover:bg-red-500/10",
+              "text-slate-500 hover:text-red-600 hover:bg-red-50",
               isCollapsed ? "md:justify-center lg:justify-start" : ""
             )}
           >
@@ -229,7 +238,7 @@ export const DashboardLayout = ({ children, activeTab, setActiveTab }: Dashboard
         </header>
 
         {/* Page content */}
-        <div className="flex-1 overflow-y-auto custom-scrollbar p-5 md:p-8">
+        <div className="app-main flex-1 overflow-y-auto custom-scrollbar p-5 md:p-6 lg:p-7">
           {children}
         </div>
       </main>

@@ -5,6 +5,7 @@ import { LeaveFms } from "../types";
 import { Plus, Search, CheckCircle, AlertCircle, Loader2, Calendar, User, X, Upload } from "lucide-react";
 import { compressImage } from "../lib/utils";
 import { format } from "date-fns";
+import { PageHero, PrimaryButton, StatsRow, TableCardHeader, cardCls } from "./PageKit";
 
 const StatusBadge = ({ status }: { status: string }) => {
   const s = status || "Pending";
@@ -115,63 +116,27 @@ export const LeaveModule = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col md:flex-row gap-4 justify-between items-center">
-        <div className="relative w-full md:w-96">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-          <input
-            type="text"
-            placeholder="Search leaves..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all"
-          />
-        </div>
-        <button
-          onClick={() => setIsFormOpen(true)}
-          className="w-full md:w-auto flex items-center justify-center gap-2 px-6 py-2.5 text-white font-bold rounded-xl shadow-lg shadow-blue-100 transition-all active:scale-[0.98]"
-          style={{ background: "linear-gradient(135deg, #1e3a8a, #1d4ed8)" }}
-        >
-          <Plus className="w-5 h-5" />
-          Request Leave
-        </button>
-      </div>
+      <PageHero
+        icon={Calendar}
+        title="Leave Requests"
+        subtitle="Apply for leave and track your approval status"
+        actions={<PrimaryButton icon={Plus} onClick={() => setIsFormOpen(true)}>Request Leave</PrimaryButton>}
+      />
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4 transition-all hover:shadow-md" style={{ borderTop: "4px solid #1d4ed8" }}>
-          <div className="p-3 bg-blue-50 rounded-xl text-blue-600">
-            <Calendar className="w-6 h-6" />
-          </div>
-          <div>
-            <p className="text-sm text-slate-500 font-semibold">Total Requests</p>
-            <p className="text-3xl font-bold text-slate-900 tracking-tight">{data.length}</p>
-          </div>
-        </div>
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4 transition-all hover:shadow-md" style={{ borderTop: "4px solid #d97706" }}>
-          <div className="p-3 bg-amber-50 rounded-xl text-amber-600">
-            <AlertCircle className="w-6 h-6" />
-          </div>
-          <div>
-            <p className="text-sm text-slate-500 font-semibold">Pending</p>
-            <p className="text-3xl font-bold text-slate-900 tracking-tight">{data.filter(d => d.status2 === "Pending").length}</p>
-          </div>
-        </div>
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4 transition-all hover:shadow-md" style={{ borderTop: "4px solid #059669" }}>
-          <div className="p-3 bg-emerald-50 rounded-xl text-emerald-600">
-            <CheckCircle className="w-6 h-6" />
-          </div>
-          <div>
-            <p className="text-sm text-slate-500 font-semibold">Approved</p>
-            <p className="text-3xl font-bold text-slate-900 tracking-tight">{data.filter(d => d.status2 === "Work Done").length}</p>
-          </div>
-        </div>
-      </div>
+      <StatsRow
+        search={{ value: searchTerm, onChange: setSearchTerm, placeholder: "Search leaves..." }}
+        stats={[
+          { label: "Total Requests", value: data.length, icon: Calendar, color: "#1d4ed8" },
+          { label: "Pending", value: data.filter(d => (d.status2 || "Pending") === "Pending").length, icon: AlertCircle, color: "#d97706" },
+          { label: "Approved", value: data.filter(d => d.status2 === "Work Done").length, icon: CheckCircle, color: "#059669" },
+        ]}
+      />
 
-      {/* Data Table */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div className={`${cardCls} overflow-hidden`}>
+        <TableCardHeader icon={Calendar} title="All Records" count={filteredData.length} onRefresh={fetchData} loading={isLoading} />
         <div className="overflow-x-auto overflow-y-auto" style={{ maxHeight: "520px" }}>
           <table className="w-full text-left border-collapse min-w-[900px]">
-            <thead className="sticky top-0 z-10" style={{ background: "linear-gradient(135deg, #eff6ff, #eef2ff)", borderBottom: "2px solid #bfdbfe" }}>
+            <thead className="sticky top-0 z-10 ui-thead">
               <tr>
                 <th className="px-5 py-4 text-xs font-bold text-slate-500 whitespace-nowrap">Date/Time</th>
                 <th className="px-5 py-4 text-xs font-bold text-slate-500 whitespace-nowrap">Leave No</th>
@@ -203,7 +168,7 @@ export const LeaveModule = () => {
                     <td className="px-5 py-4 text-sm font-bold text-slate-800 whitespace-nowrap">{item.leaveNo}</td>
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white text-sm font-bold shrink-0 shadow-sm shadow-blue-100">
+                        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center text-white text-sm font-bold shrink-0 shadow-sm shadow-blue-100">
                           {(item.nameOfEmployee || "?").charAt(0).toUpperCase()}
                         </div>
                         <div>
@@ -253,7 +218,7 @@ export const LeaveModule = () => {
           <div className="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
             <div className="p-6 border-b border-slate-100 flex items-center justify-between bg-blue-50/30">
               <div>
-                <h3 className="text-xl font-bold text-slate-900">Request Leave</h3>
+                <h3 className="text-lg font-bold text-slate-900">Request Leave</h3>
                 <p className="text-xs text-slate-500 font-semibold">Submit your leave application</p>
               </div>
               <button onClick={() => setIsFormOpen(false)} className="p-2 hover:bg-slate-200/50 rounded-xl transition-colors">
@@ -303,7 +268,7 @@ export const LeaveModule = () => {
 
               <div className="pt-2 flex gap-3">
                 <button type="button" onClick={() => setIsFormOpen(false)} className="flex-1 py-3 bg-slate-100 text-slate-700 font-bold rounded-xl hover:bg-slate-200 transition-all text-sm">Cancel</button>
-                <button type="submit" disabled={isLoading} className="flex-1 py-3 text-white font-bold rounded-xl hover:opacity-90 shadow-lg shadow-blue-100 transition-all flex items-center justify-center gap-2 text-sm" style={{ background: "linear-gradient(135deg, #1e3a8a, #1d4ed8)" }}>
+                <button type="submit" disabled={isLoading} className="flex-1 py-3 text-white font-bold rounded-xl hover:opacity-90 shadow-lg shadow-blue-100 transition-all flex items-center justify-center gap-2 text-sm" style={{ background: "linear-gradient(135deg, #2563eb, #4f46e5)" }}>
                   {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Submit Application"}
                 </button>
               </div>

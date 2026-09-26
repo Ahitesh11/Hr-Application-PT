@@ -146,7 +146,7 @@ export const OutsideAttendanceModule = () => {
 
   const stats = [
     { label: "Total Entries", value: data.length,                                      color: "#1d4ed8", bg: "from-blue-600 to-indigo-600",   icon: MapPin },
-    { label: "Pending",       value: data.filter(d => d.status === "Pending").length,   color: "#d97706", bg: "from-amber-400 to-orange-500", icon: AlertCircle },
+    { label: "Pending",       value: data.filter(d => (d.status || "Pending") === "Pending").length,   color: "#d97706", bg: "from-amber-400 to-orange-500", icon: AlertCircle },
     { label: "Approved",      value: data.filter(d => d.status === "Work Done").length, color: "#059669", bg: "from-emerald-400 to-teal-500", icon: CheckCircle },
   ];
 
@@ -156,23 +156,20 @@ export const OutsideAttendanceModule = () => {
     <div className="space-y-6">
 
       {/* ── Hero Banner ── */}
-      <div className="relative rounded-3xl overflow-hidden shadow-xl shadow-blue-100"
-        style={{ background: "linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 40%, #4f46e5 100%)" }}>
-        <div className="absolute inset-0 opacity-[0.07]"
-          style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\")" }} />
-        <div className="relative px-8 py-7 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
-          <div className="text-white">
-            <div className="flex items-center gap-3 mb-1.5">
-              <div className="p-2.5 bg-white/20 rounded-2xl backdrop-blur-sm">
+      <div className="ui-hero relative rounded-2xl overflow-hidden">
+        <div className="relative px-6 py-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+          <div>
+            <div className="flex items-center gap-3 mb-1">
+              <div className="p-2 bg-white text-blue-600 rounded-xl border border-white shadow-sm">
                 <Navigation className="w-6 h-6" />
               </div>
-              <h1 className="text-2xl font-black tracking-tight">Outside Duty</h1>
+              <h1 className="text-xl font-bold text-slate-900 tracking-tight">Outside Duty</h1>
             </div>
-            <p className="text-blue-200 text-sm font-semibold ml-1">Off-site attendance tracking system</p>
+            <p className="text-slate-500 text-sm ml-1">Off-site attendance tracking system</p>
           </div>
           <button
             onClick={() => setIsFormOpen(true)}
-            className="flex items-center gap-2.5 px-7 py-3.5 bg-white text-blue-700 font-black rounded-2xl hover:bg-blue-50 shadow-2xl transition-all active:scale-95 text-sm whitespace-nowrap"
+            className="ui-btn-primary flex items-center gap-2 px-5 h-10 text-white font-semibold rounded-xl transition-all active:scale-95 text-sm whitespace-nowrap"
           >
             <Plus className="w-5 h-5" /> New Entry
           </button>
@@ -188,19 +185,18 @@ export const OutsideAttendanceModule = () => {
             placeholder="Search records..."
             value={searchTerm}
             onChange={e => setSearchTerm(e.target.value)}
-            className="w-full h-full min-h-[68px] pl-11 pr-4 bg-white border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-400 outline-none font-semibold text-sm shadow-sm transition-all"
+            className="w-full h-full min-h-[60px] pl-11 pr-4 bg-white border border-[#e8edf7] rounded-2xl focus:ring-2 focus:ring-blue-400 outline-none font-semibold text-sm shadow-sm transition-all"
           />
         </div>
         {stats.map(({ label, value, color, bg, icon: Icon }) => (
-          <div key={label} className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden hover:shadow-md transition-all group">
-            <div className={`h-1 w-full bg-gradient-to-r ${bg}`} />
-            <div className="p-5 flex items-center gap-4">
-              <div className={`p-3 rounded-xl bg-gradient-to-br ${bg} shadow-md group-hover:scale-110 transition-transform`}>
-                <Icon className="w-5 h-5 text-white" />
+          <div key={label} className="bg-white rounded-2xl border border-[#e8edf7] shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden hover:shadow-md transition-all group">
+            <div className="px-4 py-3.5 flex items-center gap-3.5">
+              <div className="p-3 rounded-xl group-hover:scale-105 transition-transform" style={{ background: `${color}14`, color }}>
+                <Icon className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">{label}</p>
-                <p className="text-3xl font-black" style={{ color }}>{value}</p>
+                <p className="text-sm font-medium text-slate-500">{label}</p>
+                <p className="text-2xl font-bold text-slate-900">{value}</p>
               </div>
             </div>
           </div>
@@ -208,11 +204,11 @@ export const OutsideAttendanceModule = () => {
       </div>
 
       {/* ── Records Table ── */}
-      <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-2xl border border-[#e8edf7] shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-50 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="p-1.5 bg-blue-50 rounded-lg"><MapPin className="w-4 h-4 text-blue-500" /></div>
-            <h3 className="font-black text-slate-800">All Records</h3>
+            <h3 className="text-[15px] font-bold text-slate-800">All Records</h3>
             <span className="px-2 py-0.5 bg-blue-50 text-blue-600 text-[11px] font-black rounded-full">{filteredData.length}</span>
           </div>
           <button onClick={fetchData} className="p-2 hover:bg-blue-50 rounded-xl transition-colors text-slate-400 hover:text-blue-500">
@@ -221,8 +217,7 @@ export const OutsideAttendanceModule = () => {
         </div>
         <div className="overflow-x-auto overflow-y-auto custom-scrollbar" style={{ maxHeight: "520px" }}>
           <table className="w-full text-left min-w-[1050px]">
-            <thead className="sticky top-0 z-10"
-              style={{ background: "linear-gradient(135deg, #eff6ff 0%, #eef2ff 100%)", borderBottom: "2px solid #bfdbfe" }}>
+            <thead className="sticky top-0 z-10 ui-thead">
               <tr>
                 {TABLE_COLS.map(h => (
                   <th key={h} className="px-4 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest whitespace-nowrap">{h}</th>
@@ -256,7 +251,7 @@ export const OutsideAttendanceModule = () => {
                   </td>
                   <td className="px-4 py-3.5">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-xl flex items-center justify-center text-white text-xs font-black shadow-sm shadow-blue-100 shrink-0" style={{ background: "linear-gradient(135deg, #1d4ed8, #4f46e5)" }}>
+                      <div className="w-8 h-8 rounded-xl flex items-center justify-center text-white text-xs font-black shadow-sm shadow-blue-100 shrink-0" style={{ background: "linear-gradient(135deg, #3b82f6, #6366f1)" }}>
                         {(item.nameOfEmployee || "?").charAt(0).toUpperCase()}
                       </div>
                       <p className="text-sm font-bold text-slate-800 whitespace-nowrap">{item.nameOfEmployee || "—"}</p>
@@ -292,24 +287,21 @@ export const OutsideAttendanceModule = () => {
       {/* ── Modal Form ── */}
       {isFormOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-md">
-          <div className="bg-white w-full max-w-xl rounded-[28px] shadow-2xl overflow-hidden">
+          <div className="bg-white w-full max-w-xl rounded-2xl shadow-2xl overflow-hidden">
 
             {/* Header */}
-            <div className="relative p-6 flex items-center justify-between overflow-hidden"
-              style={{ background: "linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 50%, #4f46e5 100%)" }}>
-              <div className="absolute inset-0 opacity-[0.08]"
-                style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff'%3E%3Cpath d='M20 20.5V18H0v5h5v5H0v5h20v-2.5h-5V20.5h5zm-5 0v5H5v-5h10zM10 5H0V0h10v5zm-5 5v5H0v-5h5zm15 15v5h-5v-5h5zm0-20V0h5v5h-5z'/%3E%3C/g%3E%3C/svg%3E\")" }} />
-              <div className="relative flex items-center gap-3 text-white">
-                <div className="p-2.5 bg-white/20 rounded-2xl backdrop-blur-sm">
+            <div className="ui-hero relative px-6 py-5 flex items-center justify-between overflow-hidden border-b border-[#e6ebf7]">
+              <div className="relative flex items-center gap-3">
+                <div className="p-2 bg-white text-blue-600 rounded-xl border border-white shadow-sm">
                   <Navigation className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-black">Outside Duty Entry</h3>
-                  <p className="text-blue-200 text-[11px] font-semibold tracking-wide">Fill in all details below</p>
+                  <h3 className="text-base font-bold text-slate-900">Outside Duty Entry</h3>
+                  <p className="text-slate-500 text-xs">Fill in all details below</p>
                 </div>
               </div>
-              <button onClick={() => setIsFormOpen(false)} className="relative p-2 bg-white/15 hover:bg-white/25 rounded-xl transition-colors">
-                <X className="w-5 h-5 text-white" />
+              <button onClick={() => setIsFormOpen(false)} className="relative p-2 bg-white/80 hover:bg-white border border-white rounded-xl transition-colors">
+                <X className="w-5 h-5 text-slate-500" />
               </button>
             </div>
 
@@ -439,7 +431,7 @@ export const OutsideAttendanceModule = () => {
                 </button>
                 <button type="submit" disabled={isSubmitting}
                   className="flex-[2] py-3.5 font-black rounded-2xl text-white transition-all flex items-center justify-center gap-2 text-sm shadow-lg shadow-blue-200 active:scale-[0.98] disabled:opacity-60"
-                  style={{ background: "linear-gradient(135deg, #1e3a8a, #1d4ed8)" }}>
+                  style={{ background: "linear-gradient(135deg, #2563eb, #4f46e5)" }}>
                   {isSubmitting ? <Loader2 className="w-5 h-5 animate-spin" /> : <><Send className="w-4 h-4" /> Submit Entry</>}
                 </button>
               </div>

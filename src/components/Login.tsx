@@ -3,6 +3,40 @@ import { useAuth } from "../context/AuthContext";
 import { api } from "../services/api";
 import { LogIn, User as UserIcon, Lock, Loader2, Eye, EyeOff, Users, TrendingUp, Clock, AlertCircle, Home } from "lucide-react";
 
+const features = [
+  { icon: Users, text: "Employee Management", tint: "#2563eb", bg: "#eff6ff" },
+  { icon: Clock, text: "Attendance Tracker", tint: "#ea580c", bg: "#fff7ed" },
+  { icon: TrendingUp, text: "Digital Salary Slips", tint: "#059669", bg: "#ecfdf5" },
+  { icon: Home, text: "Home Decor Excellence", tint: "#9333ea", bg: "#faf5ff" },
+];
+
+const Brand = () => (
+  <div className="flex items-baseline leading-none">
+    <span className="text-xl font-black" style={{ color: "#2563eb" }}>P</span>
+    <span className="text-xl font-black" style={{ color: "#f97316" }}>O</span>
+    <span className="text-xl font-black" style={{ color: "#2563eb" }}>S</span>
+    <span className="text-xl font-black" style={{ color: "#f59e0b" }}>S</span>
+    <span className="text-xl font-black" style={{ color: "#2563eb" }}>H</span>
+    <span className="text-lg font-black italic ml-1.5" style={{ color: "#9333ea", fontFamily: "'Georgia', serif" }}>Town</span>
+  </div>
+);
+
+const BrandLockup = () => (
+  <div className="flex items-center gap-3">
+    <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-md shadow-blue-200"
+      style={{ background: "linear-gradient(135deg, #3b82f6, #6366f1)", border: "1px solid rgba(255,255,255,0.5)" }}>
+      <span className="text-lg font-black" style={{ color: "#fde68a" }}>P</span>
+    </div>
+    <div>
+      <Brand />
+      <p className="text-[9px] font-bold uppercase tracking-[0.18em] mt-1 text-slate-400">Home Decor Mall</p>
+    </div>
+  </div>
+);
+
+const inputCls =
+  "w-full h-11 pl-11 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-900 placeholder:text-slate-400 placeholder:font-normal hover:border-slate-300 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 transition-all outline-none";
+
 export const Login = () => {
   const { login } = useAuth();
   const [employeeId, setEmployeeId] = useState("");
@@ -29,190 +63,149 @@ export const Login = () => {
     }
   };
 
-  const features = [
-    { icon: <Users className="w-4 h-4" />, text: "Employee Management" },
-    { icon: <Clock className="w-4 h-4" />, text: "Attendance Tracker" },
-    { icon: <TrendingUp className="w-4 h-4" />, text: "Digital Salary Slips" },
-    { icon: <Home className="w-4 h-4" />, text: "Home Decor Excellence" },
-  ];
-
   return (
-    <div className="min-h-screen flex" style={{ background: "#f8fafc" }}>
+    <div className="min-h-screen flex bg-white">
 
       {/* ── Left Panel ── */}
-      <div className="hidden lg:flex lg:w-[52%] flex-col justify-between p-14 relative overflow-hidden"
-        style={{ background: "linear-gradient(145deg, #0f172a 0%, #1e1b4b 35%, #1e3a8a 70%, #1d4ed8 100%)" }}>
+      <div className="hidden lg:flex lg:w-1/2 xl:w-[54%] flex-col justify-between px-12 xl:px-16 py-10 relative overflow-hidden"
+        style={{ background: "linear-gradient(155deg, #eef4ff 0%, #f3f1ff 50%, #fff5ee 100%)" }}>
 
-        {/* Decorative blobs */}
-        <div className="absolute top-[-100px] right-[-80px] w-[420px] h-[420px] rounded-full blur-3xl opacity-20"
-          style={{ background: "radial-gradient(circle, #ea580c, transparent)" }} />
-        <div className="absolute bottom-[-80px] left-[-60px] w-[350px] h-[350px] rounded-full blur-3xl opacity-15"
-          style={{ background: "radial-gradient(circle, #7c3aed, transparent)" }} />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full blur-3xl opacity-[0.06]"
-          style={{ background: "radial-gradient(circle, #fbbf24, transparent)" }} />
-
-        {/* Background grid pattern */}
-        <div className="absolute inset-0 opacity-[0.04]"
-          style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\")" }} />
+        {/* Soft blobs + dot grid */}
+        <div className="absolute -top-24 -right-20 w-[380px] h-[380px] rounded-full blur-3xl opacity-50 pointer-events-none"
+          style={{ background: "radial-gradient(circle, #bfdbfe, transparent 70%)" }} />
+        <div className="absolute -bottom-24 -left-16 w-[340px] h-[340px] rounded-full blur-3xl opacity-50 pointer-events-none"
+          style={{ background: "radial-gradient(circle, #fed7aa, transparent 70%)" }} />
+        <div className="absolute inset-0 pointer-events-none opacity-40"
+          style={{ backgroundImage: "radial-gradient(#c7d2fe 1px, transparent 1px)", backgroundSize: "22px 22px" }} />
 
         {/* Top: Logo */}
         <div className="relative z-10">
-          <div className="inline-flex items-center gap-3 px-4 py-3 rounded-2xl"
-            style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.1)" }}>
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center shadow-lg shrink-0"
-              style={{ background: "linear-gradient(135deg, #1d4ed8, #4f46e5)", border: "1px solid rgba(255,255,255,0.2)" }}>
-              <span className="text-xl font-black" style={{ color: "#fbbf24" }}>P</span>
-            </div>
-            <div>
-              <div className="flex items-baseline gap-0 leading-none">
-                <span className="text-xl font-black" style={{ color: "#60a5fa" }}>P</span>
-                <span className="text-xl font-black" style={{ color: "#f97316" }}>O</span>
-                <span className="text-xl font-black" style={{ color: "#60a5fa" }}>S</span>
-                <span className="text-xl font-black" style={{ color: "#fbbf24" }}>S</span>
-                <span className="text-xl font-black" style={{ color: "#60a5fa" }}>H</span>
-                <span className="text-lg font-black italic ml-1.5"
-                  style={{ color: "#c084fc", fontFamily: "'Georgia', serif" }}>Town</span>
-              </div>
-              <p className="text-[9px] font-bold uppercase tracking-[0.18em]" style={{ color: "#fca5a5" }}>
-                Home Decor Mall
-              </p>
-            </div>
+          <div className="inline-flex pl-2.5 pr-5 py-2.5 rounded-2xl bg-white/80 backdrop-blur border border-white shadow-sm">
+            <BrandLockup />
           </div>
         </div>
 
-        {/* Center: Main heading */}
-        <div className="relative z-10 flex-1 flex flex-col justify-center py-12">
-          <div className="mb-8">
-            <p className="text-blue-300 text-xs font-bold uppercase tracking-widest mb-3">Employee Portal</p>
-            <h2 className="text-5xl font-black text-white leading-tight mb-5">
-              Smart HR<br />
-              <span style={{ color: "#fbbf24" }}>Solutions</span><br />
-              <span className="text-blue-300">For Your Team</span>
-            </h2>
-            <p className="text-slate-400 text-sm font-medium leading-relaxed max-w-sm">
-              Manage attendance, leaves, salary slips, and employee onboarding — all in one elegant portal built for POSSH Town.
-            </p>
-          </div>
+        {/* Center: Headline + features */}
+        <div className="relative z-10 py-10 max-w-xl">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-blue-100 text-blue-600 text-[11px] font-semibold uppercase tracking-wider shadow-sm">
+            <span className="w-1.5 h-1.5 rounded-full bg-blue-500" /> Employee Portal
+          </span>
+          <h2 className="mt-5 text-4xl xl:text-[44px] font-extrabold text-slate-900 leading-[1.15] tracking-tight">
+            Smart HR{" "}
+            <span className="bg-clip-text text-transparent" style={{ backgroundImage: "linear-gradient(90deg, #f97316, #f59e0b)" }}>Solutions</span>
+            <br />
+            <span className="text-blue-600">for your team</span>
+          </h2>
+          <p className="mt-4 text-slate-500 text-[15px] leading-relaxed max-w-md">
+            Manage attendance, leaves, salary slips and employee onboarding — all in one simple portal built for POSSH Town.
+          </p>
 
-          {/* Feature pills */}
-          <div className="grid grid-cols-2 gap-3">
-            {features.map((f, i) => (
-              <div key={i} className="flex items-center gap-3 rounded-2xl px-4 py-3.5 transition-all"
-                style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)" }}>
-                <div className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-white"
-                  style={{ background: "rgba(234,88,12,0.25)", border: "1px solid rgba(234,88,12,0.3)" }}>
-                  {f.icon}
+          <div className="mt-8 grid grid-cols-2 gap-3">
+            {features.map(({ icon: Icon, text, tint, bg }) => (
+              <div key={text} className="flex items-center gap-3 rounded-xl px-3.5 py-3 bg-white/80 backdrop-blur border border-white shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
+                <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style={{ background: bg, color: tint }}>
+                  <Icon className="w-4 h-4" />
                 </div>
-                <span className="text-slate-300 text-xs font-bold">{f.text}</span>
+                <span className="text-slate-700 text-[13px] font-semibold">{text}</span>
               </div>
             ))}
           </div>
         </div>
 
         {/* Bottom */}
-        <div className="relative z-10 space-y-1">
-          <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest">BY GRANITE WORLD</p>
-          <p className="text-slate-600 text-[10px] font-semibold">© 2026 POSSH Town HR Portal. All rights reserved.</p>
+        <div className="relative z-10 flex items-center justify-between text-[11px] text-slate-400 font-medium">
+          <span className="font-semibold uppercase tracking-widest">By Granite World</span>
+          <span>© 2026 POSSH Town HR Portal</span>
         </div>
       </div>
 
       {/* ── Right Panel (login form) ── */}
-      <div className="flex-1 flex flex-col items-center justify-center p-8 sm:p-12 bg-white">
+      <div className="flex-1 flex flex-col items-center justify-center px-6 py-10 sm:px-12"
+        style={{ background: "linear-gradient(180deg, #ffffff 0%, #f8faff 100%)" }}>
 
-        {/* Mobile brand */}
-        <div className="lg:hidden flex flex-col items-center gap-2 mb-10">
-          <div className="flex items-baseline gap-0 leading-none">
-            <span className="text-3xl font-black" style={{ color: "#1d4ed8" }}>P</span>
-            <span className="text-3xl font-black" style={{ color: "#ea580c" }}>O</span>
-            <span className="text-3xl font-black" style={{ color: "#1d4ed8" }}>S</span>
-            <span className="text-3xl font-black" style={{ color: "#d97706" }}>S</span>
-            <span className="text-3xl font-black" style={{ color: "#1d4ed8" }}>H</span>
-            <span className="text-2xl font-black italic ml-1.5" style={{ color: "#7c3aed", fontFamily: "'Georgia', serif" }}>Town</span>
-          </div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">Home Decor Mall</p>
-        </div>
-
-        <div className="w-full max-w-sm">
-          <div className="mb-8">
-            <h2 className="text-3xl font-black text-slate-900 mb-2 tracking-tight">Welcome Back</h2>
-            <p className="text-slate-400 text-sm font-semibold">Sign in to access your HR portal</p>
+        <div className="w-full max-w-[380px]">
+          {/* Mobile brand */}
+          <div className="lg:hidden mb-8">
+            <BrandLockup />
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div className="space-y-2">
-              <label className="text-xs font-bold text-slate-500 ml-1 uppercase tracking-wider">Employee ID <span className="text-red-400">*</span></label>
+          <div className="mb-7">
+            <h2 className="text-2xl font-bold text-slate-900 tracking-tight">Welcome back</h2>
+            <p className="mt-1.5 text-slate-500 text-sm">Sign in with your employee ID to continue.</p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-1.5">
+              <label htmlFor="employeeId" className="block text-[13px] font-semibold text-slate-700">
+                Employee ID <span className="text-red-400">*</span>
+              </label>
               <div className="relative group">
-                <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors">
-                  <UserIcon className="w-4.5 h-4.5" style={{ width: "1.1rem", height: "1.1rem" }} />
-                </div>
+                <UserIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-blue-500 transition-colors pointer-events-none" />
                 <input
+                  id="employeeId"
                   type="text"
+                  autoComplete="username"
                   value={employeeId}
                   onChange={(e) => setEmployeeId(e.target.value)}
-                  className="w-full pl-12 pr-4 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-900 placeholder:text-slate-300 placeholder:font-normal focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-50 transition-all outline-none"
+                  className={`${inputCls} pr-4`}
                   placeholder="e.g. PMMPL-7"
                   required
                 />
               </div>
             </div>
 
-            <div className="space-y-2">
-              <label className="text-xs font-bold text-slate-500 ml-1 uppercase tracking-wider">Password <span className="text-red-400">*</span></label>
+            <div className="space-y-1.5">
+              <label htmlFor="password" className="block text-[13px] font-semibold text-slate-700">
+                Password <span className="text-red-400">*</span>
+              </label>
               <div className="relative group">
-                <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-blue-500 transition-colors">
-                  <Lock className="w-4.5 h-4.5" style={{ width: "1.1rem", height: "1.1rem" }} />
-                </div>
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-blue-500 transition-colors pointer-events-none" />
                 <input
+                  id="password"
                   type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-12 pr-14 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-900 placeholder:text-slate-300 placeholder:font-normal focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-50 transition-all outline-none"
-                  placeholder="••••••••"
+                  className={`${inputCls} pr-11`}
+                  placeholder="Enter your password"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
                 >
-                  {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
             </div>
 
             {error && (
-              <div className="flex items-start gap-3 p-4 bg-red-50 border border-red-100 rounded-2xl">
-                <AlertCircle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
-                <p className="text-red-600 text-xs font-bold leading-relaxed">{error}</p>
+              <div className="flex items-start gap-2.5 px-3.5 py-3 bg-red-50 border border-red-100 rounded-xl">
+                <AlertCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
+                <p className="text-red-600 text-[13px] font-medium leading-snug">{error}</p>
               </div>
             )}
 
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full py-4 text-white font-black text-sm rounded-2xl transition-all flex items-center justify-center gap-3 disabled:opacity-70 disabled:cursor-not-allowed shadow-xl active:scale-[0.98]"
-              style={{ background: "linear-gradient(135deg, #1e3a8a, #1d4ed8)", boxShadow: "0 8px 24px rgba(30,64,175,0.35)" }}
+              className="w-full h-11 !mt-6 text-white font-semibold text-sm rounded-xl transition-all flex items-center justify-center gap-2 hover:brightness-110 disabled:opacity-70 disabled:cursor-not-allowed active:scale-[0.99]"
+              style={{ background: "linear-gradient(135deg, #2563eb, #4f46e5)", boxShadow: "0 6px 16px rgba(37,99,235,0.25)" }}
             >
               {isLoading ? (
-                <><Loader2 className="w-5 h-5 animate-spin" /> Signing In...</>
+                <><Loader2 className="w-4 h-4 animate-spin" /> Signing in...</>
               ) : (
-                <><LogIn className="w-5 h-5" /> Sign In to Portal</>
+                <><LogIn className="w-4 h-4" /> Sign in</>
               )}
             </button>
           </form>
 
-          {/* Brand strip */}
-          <div className="mt-10 pt-6 border-t border-slate-100 text-center space-y-1">
-            <div className="flex items-baseline justify-center gap-0">
-              <span className="text-sm font-black" style={{ color: "#1d4ed8" }}>P</span>
-              <span className="text-sm font-black" style={{ color: "#ea580c" }}>O</span>
-              <span className="text-sm font-black" style={{ color: "#1d4ed8" }}>S</span>
-              <span className="text-sm font-black" style={{ color: "#d97706" }}>S</span>
-              <span className="text-sm font-black" style={{ color: "#1d4ed8" }}>H</span>
-              <span className="text-sm font-black italic ml-1" style={{ color: "#7c3aed", fontFamily: "'Georgia', serif" }}>Town</span>
-              <span className="text-[10px] font-bold text-slate-400 ml-2 uppercase tracking-wider">· By Granite World</span>
-            </div>
-            <p className="text-[10px] text-slate-300 font-semibold uppercase tracking-widest">Employee Portal Secure Access</p>
+          {/* Footer */}
+          <div className="mt-10 pt-5 border-t border-slate-100 flex items-center justify-center gap-1.5 text-[11px] text-slate-400">
+            <Lock className="w-3 h-3" />
+            <span>Secure access · POSSH Town by Granite World</span>
           </div>
         </div>
       </div>

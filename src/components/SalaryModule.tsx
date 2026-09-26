@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 import { api } from "../services/api";
 import { SalaryRecord } from "../types";
-import { Search, Loader2, Eye } from "lucide-react";
+import { Loader2, Eye, CreditCard, Users, CalendarDays } from "lucide-react";
+import { PageHero, StatsRow, TableCardHeader, cardCls } from "./PageKit";
 import { SalarySlip } from "./SalarySlip";
 
 export const SalaryModule = () => {
@@ -34,23 +35,26 @@ export const SalaryModule = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col md:flex-row gap-4 justify-between items-center">
-        <div className="relative w-full md:w-96">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-          <input
-            type="text"
-            placeholder="Search salary slips..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-2xl focus:ring-2 focus:ring-blue-500 outline-none transition-all font-medium text-sm"
-          />
-        </div>
-      </div>
+      <PageHero
+        icon={CreditCard}
+        title="Salary Slips"
+        subtitle="View and download monthly salary slips"
+      />
 
-      <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
+      <StatsRow
+        search={{ value: searchTerm, onChange: setSearchTerm, placeholder: "Search by name, code or month..." }}
+        stats={[
+          { label: "Total Slips", value: filteredData.length, icon: CreditCard, color: "#1d4ed8" },
+          { label: "Employees", value: new Set(filteredData.map(d => d.employeeCode)).size, icon: Users, color: "#9333ea" },
+          { label: "Months", value: new Set(filteredData.map(d => d.month)).size, icon: CalendarDays, color: "#059669" },
+        ]}
+      />
+
+      <div className={`${cardCls} overflow-hidden`}>
+        <TableCardHeader icon={CreditCard} title="All Records" count={filteredData.length} onRefresh={fetchData} loading={isLoading} />
         <div className="overflow-x-auto overflow-y-auto" style={{ maxHeight: "600px" }}>
           <table className="w-full text-left border-collapse">
-            <thead className="sticky top-0 z-10" style={{ background: "linear-gradient(135deg, #eff6ff, #eef2ff)", borderBottom: "2px solid #bfdbfe" }}>
+            <thead className="sticky top-0 z-10 ui-thead">
               <tr>
                 {["Employee Code", "Name", "Working Days", "Net Payable", "Month & Year", "Action"].map(h => (
                   <th key={h} className="px-6 py-4 text-xs font-bold text-slate-500 whitespace-nowrap text-center">{h}</th>
@@ -68,7 +72,7 @@ export const SalaryModule = () => {
                     <td className="px-6 py-4 text-xs font-black text-slate-900 text-center">{item.employeeCode}</td>
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3 justify-center">
-                        <div className="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm shadow-sm shadow-blue-100 text-white" style={{ background: "linear-gradient(135deg, #1d4ed8, #4f46e5)" }}>
+                        <div className="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm shadow-sm shadow-blue-100 text-white" style={{ background: "linear-gradient(135deg, #3b82f6, #6366f1)" }}>
                           {(item.employeeName || "?").charAt(0)}
                         </div>
                         <span className="text-sm font-bold text-slate-800">{item.employeeName}</span>
@@ -90,7 +94,7 @@ export const SalaryModule = () => {
                       <button
                         onClick={() => setSelectedRecord(item)}
                         className="inline-flex items-center gap-2 px-4 py-2 text-white rounded-xl transition-all shadow-lg shadow-blue-100 group"
-                        style={{ background: "linear-gradient(135deg, #1e3a8a, #1d4ed8)" }}
+                        style={{ background: "linear-gradient(135deg, #2563eb, #4f46e5)" }}
                       >
                         <Eye className="w-4 h-4 group-hover:scale-110 transition-transform" />
                         <span className="text-xs font-bold uppercase tracking-wider">View Slip</span>

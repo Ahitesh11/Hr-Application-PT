@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { api } from "../services/api";
 import { PunchMissFms, LeaveFms, HolidayWorkingFms, OutsideAttendance } from "../types";
-import { Loader2, CheckCircle, XCircle, AlertCircle, RefreshCw } from "lucide-react";
+import { Loader2, CheckCircle, XCircle, AlertCircle, RefreshCw, Shield, Calendar, Clock, Briefcase, MapPin } from "lucide-react";
+import { PageHero, SecondaryButton, StatsRow, TableCardHeader, cardCls } from "./PageKit";
 import { cn } from "../lib/utils";
 import { format } from "date-fns";
 
@@ -82,33 +83,49 @@ export const ApprovalModule = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap gap-2 items-center">
-        {subTabs.map(tab => (
-          <button
-            key={tab.id}
-            onClick={() => setActiveSubTab(tab.id as any)}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all shadow-sm"
-            style={activeSubTab === tab.id
-              ? { background: "linear-gradient(135deg,#1e3a8a,#1d4ed8)", color: "white", boxShadow: "0 4px 12px rgba(30,64,175,0.3)" }
-              : { background: "white", color: "#64748b", border: "1px solid #e2e8f0" }}
-          >
-            {tab.label}
-            {tab.count > 0 && (
-              <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[10px] font-bold bg-white/20 text-white ml-1">
-                {tab.count}
-              </span>
-            )}
-          </button>
-        ))}
-        <button onClick={fetchData} disabled={isLoading} className="p-2.5 bg-white border border-slate-200 text-blue-600 rounded-xl hover:bg-blue-50 transition-all disabled:opacity-50 ml-auto">
-          <RefreshCw className={cn("w-5 h-5", isLoading && "animate-spin")} />
-        </button>
-      </div>
+      <PageHero
+        icon={Shield}
+        title="All Approvals"
+        subtitle="Review and act on pending requests from all employees"
+        actions={<SecondaryButton icon={RefreshCw} onClick={fetchData} spinning={isLoading}>Refresh</SecondaryButton>}
+      />
 
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden transition-all hover:shadow-md">
+      <StatsRow
+        stats={[
+          { label: "Leave Requests", value: leaveData.length, icon: Calendar, color: "#1d4ed8" },
+          { label: "Punch Miss", value: punchMissData.length, icon: Clock, color: "#d97706" },
+          { label: "Holiday Work", value: holidayData.length, icon: Briefcase, color: "#059669" },
+          { label: "Outside Duty", value: outsideAttendanceData.length, icon: MapPin, color: "#9333ea" },
+        ]}
+      />
+
+      <div className={`${cardCls} overflow-hidden`}>
+        <TableCardHeader
+          icon={Shield}
+          title="Pending Requests"
+          count={subTabs.find(t => t.id === activeSubTab)?.count ?? 0}
+          onRefresh={fetchData}
+          loading={isLoading}
+        >
+          {subTabs.map(tab => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveSubTab(tab.id as any)}
+              className={cn(
+                "ui-chip inline-flex items-center gap-1.5 border transition-all",
+                activeSubTab === tab.id
+                  ? "bg-blue-600 text-white border-blue-600 shadow-sm"
+                  : "bg-white text-slate-500 border-slate-200 hover:bg-slate-50"
+              )}
+            >
+              {tab.label}
+              <span className={cn("px-1.5 rounded-md text-[10px]", activeSubTab === tab.id ? "bg-white/20" : "bg-slate-100 text-slate-500")}>{tab.count}</span>
+            </button>
+          ))}
+        </TableCardHeader>
         <div className="overflow-x-auto overflow-y-auto" style={{ maxHeight: "550px" }}>
           <table className="w-full text-left border-collapse min-w-[900px]">
-            <thead className="sticky top-0 z-10" style={{ background: "linear-gradient(135deg, #eff6ff, #eef2ff)", borderBottom: "2px solid #bfdbfe" }}>
+            <thead className="sticky top-0 z-10 ui-thead">
               <tr>
                 <th className="px-6 py-4 text-xs font-bold text-slate-500 whitespace-nowrap">Details</th>
                 <th className="px-6 py-4 text-xs font-bold text-slate-500 whitespace-nowrap">Employee</th>
@@ -140,7 +157,7 @@ export const ApprovalModule = () => {
                       <td className="px-6 py-4"><p className="text-xs text-slate-600 leading-relaxed max-w-xs">{item.reasonForRequestedLeave}</p></td>
                       <td className="px-6 py-4 text-center"><StatusBadge status={item.status2} /></td>
                       <td className="px-6 py-4 text-center">
-                        <button onClick={() => setSelectedRequest({ sheet: "Leave Fms", id: item.leaveNo, step: 2, rowIndex: item._row })} className="px-4 py-2 bg-blue-700 text-white text-xs font-bold rounded-xl hover:bg-blue-800 transition-all shadow-md shadow-blue-100">Take Action</button>
+                        <button onClick={() => setSelectedRequest({ sheet: "Leave Fms", id: item.leaveNo, step: 2, rowIndex: item._row })} className="px-4 py-2 bg-blue-600 text-white text-xs font-bold rounded-xl hover:bg-blue-700 transition-all shadow-md shadow-blue-100">Take Action</button>
                       </td>
                     </tr>
                   )))}
@@ -158,7 +175,7 @@ export const ApprovalModule = () => {
                       <td className="px-6 py-4 text-xs text-slate-600">{item.reason}</td>
                       <td className="px-6 py-4 text-center"><StatusBadge status={item.status} /></td>
                       <td className="px-6 py-4 text-center">
-                        <button onClick={() => setSelectedRequest({ sheet: "Punch Miss Fms", id: item.pmNo, step: 1, rowIndex: item._row })} className="px-4 py-2 bg-blue-700 text-white text-xs font-bold rounded-xl shadow-md">Take Action</button>
+                        <button onClick={() => setSelectedRequest({ sheet: "Punch Miss Fms", id: item.pmNo, step: 1, rowIndex: item._row })} className="px-4 py-2 bg-blue-600 text-white text-xs font-bold rounded-xl hover:bg-blue-700 shadow-md">Take Action</button>
                       </td>
                     </tr>
                   )))}
@@ -176,7 +193,7 @@ export const ApprovalModule = () => {
                       <td className="px-6 py-4 text-xs text-slate-600">{item.what}</td>
                       <td className="px-6 py-4 text-center"><StatusBadge status={item.status} /></td>
                       <td className="px-6 py-4 text-center">
-                        <button onClick={() => setSelectedRequest({ sheet: "Outside Attendance", id: item.uniqueNo, step: 1, rowIndex: item._row })} className="px-4 py-2 bg-blue-700 text-white text-xs font-bold rounded-xl shadow-md">Take Action</button>
+                        <button onClick={() => setSelectedRequest({ sheet: "Outside Attendance", id: item.uniqueNo, step: 1, rowIndex: item._row })} className="px-4 py-2 bg-blue-600 text-white text-xs font-bold rounded-xl hover:bg-blue-700 shadow-md">Take Action</button>
                       </td>
                     </tr>
                   )))}
@@ -199,7 +216,7 @@ export const ApprovalModule = () => {
                       <td className="px-6 py-4 text-xs text-slate-600">{item.reasonForHolidayWork || item.reason || "—"}</td>
                       <td className="px-6 py-4 text-center"><StatusBadge status={item.status2 || item.status} /></td>
                       <td className="px-6 py-4 text-center">
-                        <button onClick={() => setSelectedRequest({ sheet: "Holiday Working Fms", id: item.hwNo, step: 2, rowIndex: item._row })} className="px-4 py-2 bg-blue-700 text-white text-xs font-bold rounded-xl hover:bg-blue-800 transition-all shadow-md shadow-blue-100">Take Action</button>
+                        <button onClick={() => setSelectedRequest({ sheet: "Holiday Working Fms", id: item.hwNo, step: 2, rowIndex: item._row })} className="px-4 py-2 bg-blue-600 text-white text-xs font-bold rounded-xl hover:bg-blue-700 transition-all shadow-md shadow-blue-100">Take Action</button>
                       </td>
                     </tr>
                   )))}
@@ -217,7 +234,7 @@ export const ApprovalModule = () => {
             <div className="w-16 h-16 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-600 mx-auto mb-4">
               <AlertCircle className="w-8 h-8" />
             </div>
-            <h3 className="text-xl font-bold text-slate-900 mb-1">Take Action</h3>
+            <h3 className="text-lg font-bold text-slate-900 mb-1">Take Action</h3>
             <p className="text-slate-500 text-sm mb-8 font-semibold">Review and update the status for this request.</p>
 
             <div className="space-y-4 mb-8">

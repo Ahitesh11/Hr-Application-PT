@@ -65,15 +65,24 @@ export const DashboardHome = ({ onNavigate }: DashboardHomeProps) => {
   const pendingOutside = outsideData.filter(d => d.status === "Pending").length;
   const pendingHoliday = holidayData.filter(d => d.status3 === "Pending").length;
   
-  const totalPending = pendingLeaves + pendingPunchMiss + pendingOutside + pendingHoliday;
+  // Admin: count exactly what the All Approvals page lists, so the dashboard, sidebar and approvals page agree
+  const approvalsPending =
+    leaveData.filter(d => !d.actual2).length +
+    punchMissData.filter(d => d.planned && !d.actual).length +
+    holidayData.filter(d => !d.actual2).length +
+    outsideData.filter(d => d.status === "Pending").length;
+
+  const totalPending = user?.role === "Admin"
+    ? approvalsPending
+    : pendingLeaves + pendingPunchMiss + pendingOutside + pendingHoliday;
 
   // Unified Activity Feed (full, unsliced)
   const allActivityItems = useMemo(() => {
     const allItems = [
-      ...leaveData.map(d => ({ ...d, type: 'Leave', status: d.status2, icon: Calendar, color: 'text-blue-500', bg: 'bg-blue-100', desc: `Requested leave for ${d.noOfDays} day(s)` })),
-      ...punchMissData.map(d => ({ ...d, type: 'Punch Miss', status: d.status, icon: Clock, color: 'text-amber-500', bg: 'bg-amber-100', desc: `Missed punch on ${d.date}` })),
-      ...outsideData.map(d => ({ ...d, type: 'Outside Duty', status: d.status, icon: MapPin, color: 'text-indigo-500', bg: 'bg-indigo-100', desc: `Duty at ${d.what || 'location'}` })),
-      ...holidayData.map(d => ({ ...d, type: 'Work From Home', status: d.status3, icon: Briefcase, color: 'text-violet-500', bg: 'bg-violet-100', desc: `Requested WFH from ${d.workingDateFrom}` }))
+      ...leaveData.map(d => ({ ...d, type: 'Leave', status: d.status2, icon: Calendar, color: 'text-blue-600', bg: 'bg-blue-50', desc: `Requested leave for ${d.noOfDays} day(s)` })),
+      ...punchMissData.map(d => ({ ...d, type: 'Punch Miss', status: d.status, icon: Clock, color: 'text-amber-600', bg: 'bg-amber-50', desc: `Missed punch on ${d.date}` })),
+      ...outsideData.map(d => ({ ...d, type: 'Outside Duty', status: d.status, icon: MapPin, color: 'text-indigo-600', bg: 'bg-indigo-50', desc: `Duty at ${d.what || 'location'}` })),
+      ...holidayData.map(d => ({ ...d, type: 'Work From Home', status: d.status3, icon: Briefcase, color: 'text-violet-600', bg: 'bg-violet-50', desc: `Requested WFH from ${d.workingDateFrom}` }))
     ];
 
     return allItems
@@ -121,354 +130,383 @@ export const DashboardHome = ({ onNavigate }: DashboardHomeProps) => {
     return { counts, max, total: counts.reduce((s, c) => s + c.count, 0) };
   }, [allActivityItems]);
 
-  // Stats Grid
+  // Stats Grid (tints match the login page palette)
   const stats = [
-    { label: "Pending Approvals", value: totalPending, icon: AlertCircle, color: "bg-gradient-to-br from-amber-400 to-orange-500", highlight: totalPending > 0, link: isAdmin ? "hr-approvals" : "leave" },
-    { label: "Leaves Today", value: leaveData.filter(d => d.status2 === "Work Done" && new Date(d.dateRequestedFrom).toDateString() === new Date().toDateString()).length, icon: Calendar, color: "bg-gradient-to-br from-blue-500 to-indigo-600", link: "leave" },
-    { label: "Outside Duties", value: outsideData.filter(d => d.status === "Work Done").length, icon: MapPin, color: "bg-gradient-to-br from-indigo-500 to-purple-600", link: "outside-attendance" },
-    { label: "Punch Misses", value: punchMissData.filter(d => d.status === "Pending").length, icon: Clock, color: "bg-gradient-to-br from-rose-400 to-red-500", link: "punch-miss" },
+    { label: "Pending Approvals", value: totalPending, icon: AlertCircle, tint: "#ea580c", bg: "#fff7ed", highlight: totalPending > 0, link: isAdmin ? "hr-approvals" : "leave" },
+    { label: "Leaves Today", value: leaveData.filter(d => d.status2 === "Work Done" && new Date(d.dateRequestedFrom).toDateString() === new Date().toDateString()).length, icon: Calendar, tint: "#2563eb", bg: "#eff6ff", link: "leave" },
+    { label: "Outside Duties", value: outsideData.filter(d => d.status === "Work Done").length, icon: MapPin, tint: "#9333ea", bg: "#faf5ff", link: "outside-attendance" },
+    { label: "Punch Misses", value: punchMissData.filter(d => d.status === "Pending").length, icon: Clock, tint: "#e11d48", bg: "#fff1f2", link: "punch-miss" },
+  ];
+
+  // Activity type -> sidebar tab id
+  const typeToTab: Record<string, string> = {
+    "Leave": "leave",
+    "Punch Miss": "punch-miss",
+    "Outside Duty": "outside-attendance",
+    "Work From Home": "holiday",
+  };
+
+  const statusBreakdown = [
+    { label: "Approved", value: activityCounts.approved, color: "#10b981" },
+    { label: "Pending", value: activityCounts.pending, color: "#f59e0b" },
+    { label: "Rejected", value: activityCounts.rejected, color: "#f43f5e" },
   ];
 
   const StatusIndicator = ({ status }: { status: string }) => {
     const s = status || "Pending";
     return (
-      <div className="flex items-center gap-1.5">
+      <span className={cn(
+        "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border whitespace-nowrap",
+        s === "Work Done" ? "bg-emerald-50 text-emerald-700 border-emerald-100" :
+        s === "Rejected" ? "bg-rose-50 text-rose-700 border-rose-100" :
+        "bg-amber-50 text-amber-700 border-amber-100"
+      )}>
         <span className={cn(
-          "w-2 h-2 rounded-full",
-          s === "Work Done" ? "bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]" :
-          s === "Rejected" ? "bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.5)]" :
-          "bg-amber-500 animate-pulse shadow-[0_0_8px_rgba(245,158,11,0.5)]"
+          "w-1.5 h-1.5 rounded-full",
+          s === "Work Done" ? "bg-emerald-500" : s === "Rejected" ? "bg-rose-500" : "bg-amber-500"
         )} />
-        <span className={cn(
-          "text-[10px] font-black uppercase tracking-wider",
-          s === "Work Done" ? "text-emerald-700" :
-          s === "Rejected" ? "text-red-700" :
-          "text-amber-700"
-        )}>
-          {s === "Work Done" ? "Approved" : s}
-        </span>
-      </div>
+        {s === "Work Done" ? "Approved" : s}
+      </span>
     );
   };
 
+  const cardCls = "bg-white rounded-2xl border border-[#e8edf7] shadow-[0_1px_3px_rgba(15,23,42,0.04)]";
+
   return (
-    <div className="space-y-8 animate-in fade-in duration-500 max-w-7xl mx-auto">
-      
-      {/* Action Center Banner */}
-      {(totalPending > 0 && isAdmin) && (
-        <div className="bg-gradient-to-r from-amber-500 to-orange-600 p-4 rounded-2xl shadow-lg shadow-orange-500/20 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-in slide-in-from-top-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-white/20 rounded-xl backdrop-blur-sm">
-              <Bell className="w-5 h-5 text-white animate-bounce" />
+    <div className="space-y-5 max-w-7xl mx-auto">
+
+      {/* ── Welcome hero (login palette) ── */}
+      <div className="relative rounded-2xl overflow-hidden border border-[#e6ebf7]"
+        style={{ background: "linear-gradient(120deg, #eef4ff 0%, #f3f1ff 55%, #fff5ee 100%)" }}>
+        <div className="absolute inset-0 pointer-events-none opacity-40"
+          style={{ backgroundImage: "radial-gradient(#c7d2fe 1px, transparent 1px)", backgroundSize: "22px 22px" }} />
+        <div className="absolute -top-20 -right-10 w-72 h-72 rounded-full blur-3xl opacity-50 pointer-events-none"
+          style={{ background: "radial-gradient(circle, #fed7aa, transparent 70%)" }} />
+
+        <div className="relative px-6 py-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 rounded-xl bg-white/90 border border-white shadow-sm flex items-center justify-center shrink-0">
+              <greeting.icon className="w-6 h-6 text-amber-500" />
             </div>
             <div>
-              <h3 className="font-bold">Action Required</h3>
-              <p className="text-sm text-orange-50 font-medium">
-                You have {totalPending} pending request{totalPending > 1 ? 's' : ''} across all modules waiting for your approval.
+              <h1 className="text-xl font-bold text-slate-900 tracking-tight">
+                {greeting.text}, <span className="text-blue-600">{user?.name?.split(" ")[0]}</span>
+              </h1>
+              <p className="mt-1 text-sm text-slate-500 flex items-center gap-2 flex-wrap">
+                Here's what's happening in your workspace today
+                <span className="px-2 py-0.5 rounded-full bg-white border border-blue-100 text-blue-600 text-[10px] font-semibold uppercase tracking-wider">{user?.role}</span>
               </p>
             </div>
           </div>
-          <button 
-            onClick={() => onNavigate("hr-approvals")}
-            className="px-5 py-2.5 bg-white text-orange-600 font-bold rounded-xl text-sm shadow-sm hover:bg-orange-50 transition-colors whitespace-nowrap active:scale-95"
-          >
-            Review Approvals
-          </button>
-        </div>
-      )}
 
-      {/* Welcome Header */}
-      <div className="relative bg-white p-8 rounded-3xl border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden group transition-all hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)]">
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <div className="flex items-center gap-2.5">
-              <greeting.icon className="w-6 h-6 text-amber-500" />
-              <h1 className="text-3xl font-black text-slate-900 tracking-tight">{greeting.text}, {user?.name?.split(" ")[0]}</h1>
-            </div>
-            <p className="text-slate-500 font-medium flex items-center gap-2 flex-wrap">
-              Here's what's happening with your workspace today
-              <span className="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
-              <span className="font-bold text-blue-600 px-2.5 py-0.5 rounded-md bg-blue-50 text-xs uppercase tracking-wider">{user?.role}</span>
-            </p>
+          <div className="flex items-center gap-2 flex-wrap">
+            {totalPending > 0 && isAdmin && (
+              <button onClick={() => onNavigate("hr-approvals")}
+                className="h-10 px-4 inline-flex items-center gap-2 rounded-xl bg-white border border-orange-200 text-orange-600 text-sm font-semibold shadow-sm hover:bg-orange-50 transition-colors">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-orange-500" />
+                </span>
+                {totalPending} pending · Review
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            )}
+            <button onClick={fetchData}
+              className="h-10 px-4 inline-flex items-center gap-2 rounded-xl bg-white/90 border border-white text-slate-600 text-sm font-semibold shadow-sm hover:bg-white transition-colors">
+              <RefreshCw className={cn("w-4 h-4", isLoading && "animate-spin")} />
+              Refresh
+            </button>
           </div>
-          <button onClick={fetchData} className="w-fit px-4 py-2.5 bg-slate-50 text-slate-600 rounded-xl hover:bg-slate-100 transition-all flex items-center gap-2 font-bold text-sm border border-slate-200 shadow-sm active:scale-95">
-            <RefreshCw className={cn("w-4 h-4", isLoading && "animate-spin")} />
-            Refresh Data
-          </button>
         </div>
-        
-        {/* Decorative background elements */}
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-gradient-to-br from-blue-50 to-indigo-50/30 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 group-hover:translate-x-1/4 transition-transform duration-1000 ease-out pointer-events-none" />
       </div>
 
-      {/* Premium Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      {/* ── Stats ── */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {isLoading ? (
           Array.from({ length: 4 }).map((_, idx) => (
-            <div key={idx} className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm animate-pulse">
-              <div className="w-12 h-12 rounded-2xl bg-slate-100 mb-6" />
-              <div className="h-8 w-16 bg-slate-100 rounded-lg mb-2" />
-              <div className="h-3 w-24 bg-slate-100 rounded-lg" />
+            <div key={idx} className={cn(cardCls, "p-4 animate-pulse flex items-center gap-4")}>
+              <div className="w-11 h-11 rounded-xl bg-slate-100" />
+              <div className="space-y-2">
+                <div className="h-3 w-24 bg-slate-100 rounded" />
+                <div className="h-6 w-10 bg-slate-100 rounded" />
+              </div>
             </div>
           ))
-        ) : stats.map((stat, idx) => (
-          <button key={idx} onClick={() => onNavigate(stat.link)} className={cn(
-            "text-left bg-white p-6 rounded-3xl border shadow-sm transition-all duration-300 hover:shadow-xl hover:-translate-y-0.5 relative overflow-hidden group cursor-pointer",
-            stat.highlight ? "border-amber-200" : "border-slate-100"
-          )}>
-            <div className="relative z-10">
-              <div className="flex items-center justify-between mb-6">
-                <div className={cn("p-3.5 rounded-2xl text-white shadow-lg transition-transform group-hover:scale-110", stat.color)}>
-                  <stat.icon className="w-6 h-6" />
-                </div>
-                {stat.highlight && (
-                  <span className="flex h-3 w-3 relative">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-3 w-3 bg-amber-500"></span>
-                  </span>
-                )}
-              </div>
-              <div>
-                <p className="text-4xl font-black text-slate-900 tracking-tight">{stat.value}</p>
-                <p className="text-xs text-slate-500 font-bold uppercase tracking-wider mt-1 flex items-center gap-1">
-                  {stat.label}
-                  <ChevronRight className="w-3 h-3 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
-                </p>
-              </div>
+        ) : stats.map((stat) => (
+          <button key={stat.label} onClick={() => onNavigate(stat.link)}
+            className={cn(
+              cardCls,
+              "p-4 text-left flex items-center gap-4 group hover:shadow-md hover:-translate-y-0.5 transition-all",
+              stat.highlight && "ring-1 ring-orange-200"
+            )}>
+            <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-105"
+              style={{ background: stat.bg, color: stat.tint }}>
+              <stat.icon className="w-5 h-5" />
             </div>
-
-            {/* Hover gradient effect */}
-            <div className="absolute inset-0 bg-gradient-to-br from-white via-white to-slate-50 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+            <div className="min-w-0 flex-1">
+              <p className="text-[13px] font-medium text-slate-500 truncate">{stat.label}</p>
+              <p className="text-2xl font-bold text-slate-900 leading-tight">{stat.value}</p>
+            </div>
+            <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-slate-500 group-hover:translate-x-0.5 transition-all" />
           </button>
         ))}
       </div>
 
-      {/* Weekly Activity Trend */}
-      <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
-        <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-blue-50 border border-blue-100">
-              <TrendingUp className="w-5 h-5 text-blue-600" />
+      {/* ── Weekly trend + status breakdown ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className={cn(cardCls, "p-5 lg:col-span-2")}>
+          <div className="flex items-center justify-between mb-5 gap-3">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-lg flex items-center justify-center" style={{ background: "#eff6ff", color: "#2563eb" }}>
+                <TrendingUp className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="text-[15px] font-bold text-slate-900">Weekly Activity</h3>
+                <p className="text-xs text-slate-500">Requests submitted in the last 7 days</p>
+              </div>
+            </div>
+            <div className="text-right">
+              <p className="text-xl font-bold text-slate-900 leading-none">{weeklyTrend.total}</p>
+              <p className="text-[11px] text-slate-400 mt-1">this week</p>
+            </div>
+          </div>
+          {isLoading ? (
+            <div className="h-32 bg-slate-50 rounded-xl animate-pulse" />
+          ) : (
+            <div className="flex items-end justify-between gap-2 md:gap-4 h-32">
+              {weeklyTrend.counts.map((d, idx) => {
+                const isToday = idx === weeklyTrend.counts.length - 1;
+                const heightPct = Math.max(5, (d.count / weeklyTrend.max) * 100);
+                return (
+                  <div key={idx} className="flex-1 flex flex-col items-center gap-2 h-full justify-end group/bar relative">
+                    <span className="text-[11px] font-semibold text-slate-600">{d.count > 0 ? d.count : ""}</span>
+                    <div
+                      className="w-full max-w-[44px] rounded-lg transition-all duration-500"
+                      style={{
+                        height: `${heightPct}%`,
+                        background: isToday ? "linear-gradient(180deg, #6366f1, #2563eb)" : "linear-gradient(180deg, #dbe6ff, #c7d7fe)",
+                      }}
+                      title={`${d.label}: ${d.count} request${d.count === 1 ? "" : "s"}`}
+                    />
+                    <span className={cn("text-[11px] font-medium", isToday ? "text-blue-600 font-semibold" : "text-slate-400")}>
+                      {d.label}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <div className={cn(cardCls, "p-5")}>
+          <div className="flex items-center gap-3 mb-5">
+            <div className="w-9 h-9 rounded-lg flex items-center justify-center" style={{ background: "#ecfdf5", color: "#059669" }}>
+              <CheckCircle className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-black text-slate-900 uppercase tracking-wider">Weekly Activity</h3>
-              <p className="text-xs text-slate-500 font-medium mt-0.5">Requests submitted over the last 7 days</p>
+              <h3 className="text-[15px] font-bold text-slate-900">Request Status</h3>
+              <p className="text-xs text-slate-500">{activityCounts.all} requests in total</p>
             </div>
           </div>
-          <div className="text-right">
-            <p className="text-2xl font-black text-slate-900 leading-none">{weeklyTrend.total}</p>
-            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mt-0.5">Total this week</p>
+          {/* Stacked bar */}
+          <div className="h-2.5 rounded-full bg-slate-100 overflow-hidden flex">
+            {statusBreakdown.map(s => (
+              <div key={s.label} style={{ width: `${activityCounts.all ? (s.value / activityCounts.all) * 100 : 0}%`, background: s.color }} />
+            ))}
+          </div>
+          <div className="mt-5 space-y-3">
+            {statusBreakdown.map(s => (
+              <div key={s.label} className="flex items-center justify-between text-sm">
+                <span className="flex items-center gap-2 text-slate-600">
+                  <span className="w-2.5 h-2.5 rounded-full" style={{ background: s.color }} />
+                  {s.label}
+                </span>
+                <span className="font-semibold text-slate-900">
+                  {s.value}
+                  <span className="ml-1.5 text-xs font-normal text-slate-400">
+                    {activityCounts.all ? Math.round((s.value / activityCounts.all) * 100) : 0}%
+                  </span>
+                </span>
+              </div>
+            ))}
           </div>
         </div>
-        {isLoading ? (
-          <div className="h-28 bg-slate-50 rounded-xl animate-pulse" />
-        ) : (
-          <div className="flex items-end justify-between gap-2 md:gap-4 h-28">
-            {weeklyTrend.counts.map((d, idx) => {
-              const isToday = idx === weeklyTrend.counts.length - 1;
-              const heightPct = Math.max(6, (d.count / weeklyTrend.max) * 100);
-              return (
-                <div key={idx} className="flex-1 flex flex-col items-center gap-2 h-full justify-end group/bar relative">
-                  <span className="text-[10px] font-black text-slate-500 opacity-0 group-hover/bar:opacity-100 transition-opacity absolute -top-5">
-                    {d.count}
-                  </span>
-                  <div
-                    className={cn(
-                      "w-full rounded-t-lg transition-all duration-500 min-h-[6px]",
-                      isToday ? "bg-gradient-to-t from-blue-600 to-indigo-500" : "bg-gradient-to-t from-blue-200 to-blue-300 group-hover/bar:from-blue-400 group-hover/bar:to-blue-400"
-                    )}
-                    style={{ height: `${heightPct}%` }}
-                    title={`${d.label}: ${d.count} request${d.count === 1 ? '' : 's'}`}
-                  />
-                  <span className={cn("text-[10px] font-bold uppercase tracking-wider", isToday ? "text-blue-600" : "text-slate-400")}>
-                    {d.label}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        )}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        
-        {/* Unified Activity Feed */}
-        <div className="lg:col-span-2 space-y-6">
-          <div className="bg-white rounded-3xl border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden flex flex-col h-full">
-            <div className="p-6 border-b border-slate-100 bg-white space-y-4">
-              <div className="flex items-center justify-between flex-wrap gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                    <Activity className="w-5 h-5 text-slate-700" />
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-black text-slate-900">Recent Activity</h3>
-                    <p className="text-xs text-slate-500 font-medium mt-0.5">Live feed of all requests and updates</p>
-                  </div>
+      {/* ── Activity feed + side cards ── */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+
+        <div className={cn(cardCls, "lg:col-span-2 overflow-hidden flex flex-col")}>
+          <div className="px-5 py-4 border-b border-slate-100 space-y-3">
+            <div className="flex items-center justify-between flex-wrap gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-lg flex items-center justify-center" style={{ background: "#f4f2ff", color: "#6366f1" }}>
+                  <Activity className="w-4 h-4" />
                 </div>
-                <div className="relative">
-                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="text"
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    placeholder="Search by employee..."
-                    className="pl-9 pr-8 py-2 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-300 w-44 sm:w-56 transition-all"
-                  />
-                  {searchTerm && (
-                    <button onClick={() => setSearchTerm("")} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  )}
+                <div>
+                  <h3 className="text-[15px] font-bold text-slate-900">Recent Activity</h3>
+                  <p className="text-xs text-slate-500">Latest requests across all modules</p>
                 </div>
               </div>
-              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
-                {([
-                  { key: "all", label: "All", count: activityCounts.all },
-                  { key: "pending", label: "Pending", count: activityCounts.pending },
-                  { key: "approved", label: "Approved", count: activityCounts.approved },
-                  { key: "rejected", label: "Rejected", count: activityCounts.rejected },
-                ] as const).map(tab => (
-                  <button
-                    key={tab.key}
-                    onClick={() => setActivityFilter(tab.key)}
-                    className={cn(
-                      "px-3.5 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider transition-all whitespace-nowrap flex items-center gap-1.5",
-                      activityFilter === tab.key
-                        ? "bg-slate-900 text-white shadow-sm"
-                        : "bg-slate-50 text-slate-500 hover:bg-slate-100 border border-slate-200"
-                    )}
-                  >
-                    {tab.label}
-                    <span className={cn(
-                      "px-1.5 py-0.5 rounded-md text-[9px]",
-                      activityFilter === tab.key ? "bg-white/20" : "bg-white text-slate-400"
-                    )}>{tab.count}</span>
+              <div className="relative">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  placeholder="Search employee..."
+                  className="pl-9 pr-8 bg-slate-50 border border-slate-200 focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-400 focus:bg-white w-48 sm:w-60 transition-all"
+                />
+                {searchTerm && (
+                  <button onClick={() => setSearchTerm("")} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                    <X className="w-3.5 h-3.5" />
                   </button>
-                ))}
+                )}
               </div>
             </div>
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+              {([
+                { key: "all", label: "All", count: activityCounts.all },
+                { key: "pending", label: "Pending", count: activityCounts.pending },
+                { key: "approved", label: "Approved", count: activityCounts.approved },
+                { key: "rejected", label: "Rejected", count: activityCounts.rejected },
+              ] as const).map(tab => (
+                <button
+                  key={tab.key}
+                  onClick={() => setActivityFilter(tab.key)}
+                  className={cn(
+                    "ui-chip inline-flex items-center gap-1.5 transition-all whitespace-nowrap border",
+                    activityFilter === tab.key
+                      ? "bg-blue-600 text-white border-blue-600 shadow-sm"
+                      : "bg-white text-slate-500 border-slate-200 hover:bg-slate-50"
+                  )}
+                >
+                  {tab.label}
+                  <span className={cn(
+                    "px-1.5 rounded-md text-[10px]",
+                    activityFilter === tab.key ? "bg-white/20" : "bg-slate-100 text-slate-500"
+                  )}>{tab.count}</span>
+                </button>
+              ))}
+            </div>
+          </div>
 
-            <div className="overflow-x-auto overflow-y-auto max-h-[500px] custom-scrollbar">
-              <table className="w-full text-left border-collapse min-w-[640px]">
-                <thead className="sticky top-0 z-10" style={{ background: "linear-gradient(135deg, #eff6ff, #eef2ff)", borderBottom: "2px solid #bfdbfe" }}>
+          <div className="overflow-x-auto overflow-y-auto max-h-[480px] custom-scrollbar">
+            <table className="w-full text-left min-w-[640px]">
+              <thead className="sticky top-0 z-10 ui-thead">
+                <tr>
+                  <th>Type</th>
+                  <th>Employee</th>
+                  <th>Details</th>
+                  <th>When</th>
+                  <th className="text-center">Status</th>
+                  <th className="text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="bg-white">
+                {isLoading ? (
+                  Array.from({ length: 5 }).map((_, idx) => (
+                    <tr key={idx} className="animate-pulse">
+                      <td><div className="h-5 w-20 bg-slate-100 rounded-md" /></td>
+                      <td><div className="h-3 w-24 bg-slate-100 rounded" /></td>
+                      <td><div className="h-3 w-32 bg-slate-100 rounded" /></td>
+                      <td><div className="h-3 w-16 bg-slate-100 rounded" /></td>
+                      <td><div className="h-3 w-14 bg-slate-100 rounded mx-auto" /></td>
+                      <td></td>
+                    </tr>
+                  ))
+                ) : activityFeed.length === 0 ? (
                   <tr>
-                    <th className="px-5 py-3.5 text-[10px] font-black text-slate-500 uppercase tracking-widest whitespace-nowrap">Type</th>
-                    <th className="px-5 py-3.5 text-[10px] font-black text-slate-500 uppercase tracking-widest whitespace-nowrap">Employee</th>
-                    <th className="px-5 py-3.5 text-[10px] font-black text-slate-500 uppercase tracking-widest whitespace-nowrap">Details</th>
-                    <th className="px-5 py-3.5 text-[10px] font-black text-slate-500 uppercase tracking-widest whitespace-nowrap">When</th>
-                    <th className="px-5 py-3.5 text-[10px] font-black text-slate-500 uppercase tracking-widest whitespace-nowrap text-center">Status</th>
-                    <th className="px-5 py-3.5 text-[10px] font-black text-slate-500 uppercase tracking-widest whitespace-nowrap text-right">Action</th>
+                    <td colSpan={6} className="text-center">
+                      <div className="w-12 h-12 bg-slate-50 rounded-full flex items-center justify-center mb-3 mx-auto">
+                        {searchTerm || activityFilter !== "all"
+                          ? <Search className="w-6 h-6 text-slate-300" />
+                          : <CheckCircle className="w-6 h-6 text-slate-300" />}
+                      </div>
+                      <p className="text-slate-600 font-semibold">
+                        {searchTerm || activityFilter !== "all" ? "No matching activity" : "You're all caught up!"}
+                      </p>
+                      <p className="text-xs text-slate-400 mt-1">
+                        {searchTerm || activityFilter !== "all" ? "Try a different search or filter." : "No recent activity to show."}
+                      </p>
+                    </td>
                   </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-50 bg-white">
-                  {isLoading ? (
-                    Array.from({ length: 5 }).map((_, idx) => (
-                      <tr key={idx} className="animate-pulse">
-                        <td className="px-5 py-4"><div className="h-5 w-20 bg-slate-100 rounded-md" /></td>
-                        <td className="px-5 py-4"><div className="h-3 w-24 bg-slate-100 rounded" /></td>
-                        <td className="px-5 py-4"><div className="h-3 w-32 bg-slate-100 rounded" /></td>
-                        <td className="px-5 py-4"><div className="h-3 w-16 bg-slate-100 rounded" /></td>
-                        <td className="px-5 py-4"><div className="h-3 w-14 bg-slate-100 rounded mx-auto" /></td>
-                        <td className="px-5 py-4"></td>
-                      </tr>
-                    ))
-                  ) : activityFeed.length === 0 ? (
-                    <tr>
-                      <td colSpan={6} className="px-5 py-16 text-center">
-                        <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mb-4 mx-auto shadow-sm">
-                          {searchTerm || activityFilter !== "all" ? (
-                            <Search className="w-8 h-8 text-slate-300" />
-                          ) : (
-                            <CheckCircle className="w-8 h-8 text-slate-300" />
-                          )}
+                ) : (
+                  activityFeed.map((item, idx) => (
+                    <tr key={idx} className="group">
+                      <td>
+                        <span className={cn("inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] font-semibold whitespace-nowrap", item.bg, item.color)}>
+                          <item.icon className="w-3 h-3" />
+                          {item.type}
+                        </span>
+                      </td>
+                      <td>
+                        <div className="flex items-center gap-2.5">
+                          <div className="w-7 h-7 rounded-lg flex items-center justify-center text-white text-[11px] font-bold shrink-0"
+                            style={{ background: "linear-gradient(135deg, #3b82f6, #6366f1)" }}>
+                            {(item.nameOfEmployee || "?").charAt(0).toUpperCase()}
+                          </div>
+                          <p className="font-semibold text-slate-800 whitespace-nowrap">{item.nameOfEmployee}</p>
                         </div>
-                        <p className="text-slate-500 font-bold">
-                          {searchTerm || activityFilter !== "all" ? "No matching activity" : "You're all caught up!"}
-                        </p>
-                        <p className="text-xs text-slate-400 font-medium mt-1">
-                          {searchTerm || activityFilter !== "all" ? "Try a different search or filter." : "No recent activity to show."}
-                        </p>
+                      </td>
+                      <td className="text-slate-500 max-w-[170px] truncate" title={item.desc}>{item.desc}</td>
+                      <td className="text-xs text-slate-400 whitespace-nowrap">
+                        {formatDistanceToNow(new Date(item.timestamp), { addSuffix: true })}
+                      </td>
+                      <td className="text-center"><StatusIndicator status={item.status} /></td>
+                      <td className="text-right">
+                        <button onClick={() => onNavigate(typeToTab[item.type] || "dashboard")}
+                          className="text-xs font-semibold text-blue-600 hover:text-blue-700 inline-flex items-center group-hover:translate-x-0.5 transition-transform">
+                          View <ChevronRight className="w-3.5 h-3.5 ml-0.5" />
+                        </button>
                       </td>
                     </tr>
-                  ) : (
-                    activityFeed.map((item, idx) => (
-                      <tr key={idx} className="transition-colors hover:bg-blue-50/30 align-middle group">
-                        <td className="px-5 py-4">
-                          <span className={cn("inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-wider whitespace-nowrap", item.bg, item.color)}>
-                            <item.icon className="w-3 h-3" />
-                            {item.type}
-                          </span>
-                        </td>
-                        <td className="px-5 py-4">
-                          <div className="flex items-center gap-2.5">
-                            <div className={cn("w-8 h-8 rounded-lg flex items-center justify-center text-xs font-black shrink-0", item.bg, item.color)}>
-                              {(item.nameOfEmployee || "?").charAt(0).toUpperCase()}
-                            </div>
-                            <p className="text-sm font-bold text-slate-800 whitespace-nowrap">{item.nameOfEmployee}</p>
-                          </div>
-                        </td>
-                        <td className="px-5 py-4 text-xs text-slate-500 max-w-[220px] truncate" title={item.desc}>{item.desc}</td>
-                        <td className="px-5 py-4 text-[11px] font-semibold text-slate-400 whitespace-nowrap">
-                          {formatDistanceToNow(new Date(item.timestamp), { addSuffix: true })}
-                        </td>
-                        <td className="px-5 py-4">
-                          <div className="flex justify-center">
-                            <StatusIndicator status={item.status} />
-                          </div>
-                        </td>
-                        <td className="px-5 py-4 text-right">
-                          <button onClick={() => onNavigate(item.type.toLowerCase().replace(' ', '-'))} className="text-[10px] font-bold text-blue-500 hover:text-blue-700 inline-flex items-center group-hover:translate-x-0.5 transition-transform">
-                            View <ChevronRight className="w-3 h-3 ml-0.5" />
-                          </button>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
+                  ))
+                )}
+              </tbody>
+            </table>
           </div>
         </div>
 
-        {/* Quick Links / Actions */}
-        <div className="space-y-6">
-          <div className="p-8 rounded-3xl text-white shadow-xl shadow-blue-500/20 flex flex-col items-center text-center relative overflow-hidden group"
+        {/* Side column */}
+        <div className="space-y-4">
+          {/* Need leave — login button palette */}
+          <div className="relative p-5 rounded-2xl text-white overflow-hidden shadow-[0_6px_16px_rgba(37,99,235,0.25)]"
             style={{ background: "linear-gradient(135deg, #2563eb 0%, #4f46e5 100%)" }}>
-            <div className="relative z-10 w-full">
-              <div className="w-16 h-16 bg-white/10 backdrop-blur-md rounded-2xl flex items-center justify-center mb-6 mx-auto group-hover:scale-110 transition-transform duration-500 border border-white/20 shadow-inner">
-                <FileText className="w-8 h-8 text-white" />
+            <div className="absolute -top-16 -right-16 w-48 h-48 rounded-full bg-white/10 blur-2xl pointer-events-none" />
+            <div className="relative flex items-start gap-3">
+              <div className="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
+                <FileText className="w-5 h-5" />
               </div>
-              <h3 className="text-2xl font-black mb-2 tracking-tight">Need Leave?</h3>
-              <p className="text-blue-100 text-sm font-medium mb-8 leading-relaxed px-4">Apply for leave easily and track your approval status in real-time.</p>
-              <button onClick={() => onNavigate("leave")} className="w-full py-3.5 bg-white text-blue-700 font-black rounded-xl shadow-[0_0_20px_rgba(255,255,255,0.3)] hover:bg-blue-50 active:scale-95 transition-all text-sm uppercase tracking-wider">
-                Apply Now
-              </button>
+              <div>
+                <h3 className="text-base font-bold">Need leave?</h3>
+                <p className="text-blue-100 text-[13px] mt-0.5 leading-snug">Apply in seconds and track approval in real time.</p>
+              </div>
             </div>
-            
-            {/* Dynamic background effects */}
-            <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-20 -mt-20 blur-3xl mix-blend-overlay group-hover:scale-150 transition-transform duration-1000" />
-            <div className="absolute bottom-0 left-0 w-48 h-48 bg-blue-400/20 rounded-full -ml-10 -mb-10 blur-2xl mix-blend-overlay group-hover:scale-150 transition-transform duration-700" />
+            <button onClick={() => onNavigate("leave")}
+              className="relative mt-4 w-full h-10 bg-white text-blue-700 font-semibold rounded-xl hover:bg-blue-50 active:scale-[0.99] transition-all text-sm inline-flex items-center justify-center gap-1.5">
+              Apply now <ChevronRight className="w-4 h-4" />
+            </button>
           </div>
 
-          <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
-            <div className="flex items-center gap-2 mb-6">
-              <div className="w-1 h-4 bg-blue-500 rounded-full"></div>
-              <h4 className="text-sm font-black text-slate-800 uppercase tracking-widest">Quick Actions</h4>
-            </div>
-            <div className="grid grid-cols-2 gap-4">
+          {/* Quick actions */}
+          <div className={cn(cardCls, "p-5")}>
+            <h4 className="text-[15px] font-bold text-slate-900 mb-4">Quick Actions</h4>
+            <div className="grid grid-cols-2 gap-2.5">
               {[
-                { id: "punch-miss",         label: "Punch Miss",    icon: Clock },
-                { id: "outside-attendance", label: "Outside Duty",  icon: MapPin },
-                { id: "attendance",         label: "My Attendance", icon: Users },
-                { id: "history",            label: "History",       icon: History },
-                ...(user?.role !== "Staf" ? [{ id: "salary", label: "Salary Slips", icon: CreditCard }] : []),
+                { id: "punch-miss",         label: "Punch Miss",    icon: Clock,      tint: "#ea580c", bg: "#fff7ed" },
+                { id: "outside-attendance", label: "Outside Duty",  icon: MapPin,     tint: "#9333ea", bg: "#faf5ff" },
+                { id: "attendance",         label: "Attendance",    icon: Users,      tint: "#2563eb", bg: "#eff6ff" },
+                { id: "history",            label: "History",       icon: History,    tint: "#059669", bg: "#ecfdf5" },
+                ...(user?.role !== "Staf" ? [{ id: "salary", label: "Salary Slips", icon: CreditCard, tint: "#e11d48", bg: "#fff1f2" }] : []),
               ].map(link => (
-                <button key={link.id} onClick={() => onNavigate(link.id)} className="flex flex-col items-center gap-3 p-5 bg-slate-50/80 rounded-2xl hover:bg-blue-50 hover:shadow-md group transition-all border border-transparent hover:border-blue-100 active:scale-95">
-                  <div className="p-2.5 rounded-xl bg-white shadow-sm text-slate-400 group-hover:text-blue-600 group-hover:scale-110 transition-all">
-                    <link.icon className="w-5 h-5" />
+                <button key={link.id} onClick={() => onNavigate(link.id)}
+                  className="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-100 bg-white hover:border-blue-100 hover:bg-[#f7f9ff] hover:shadow-sm transition-all text-left group">
+                  <div className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform"
+                    style={{ background: link.bg, color: link.tint }}>
+                    <link.icon className="w-4 h-4" />
                   </div>
-                  <span className="text-[11px] font-bold text-slate-600 group-hover:text-blue-700 text-center leading-tight">{link.label}</span>
+                  <span className="text-[13px] font-semibold text-slate-700 leading-tight">{link.label}</span>
                 </button>
               ))}
             </div>

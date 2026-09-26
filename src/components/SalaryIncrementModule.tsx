@@ -214,7 +214,7 @@ export const SalaryIncrementModule: React.FC = () => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-black text-slate-900">Salary Increment</h2>
+          <h2 className="text-xl font-extrabold text-slate-900">Salary Increment</h2>
           <p className="text-sm text-slate-400 mt-0.5">Manage employee salary increment workflow</p>
         </div>
         <p className="text-xs font-bold text-slate-400 hidden sm:block">{format(new Date(), "d MMM yyyy")}</p>
@@ -226,7 +226,7 @@ export const SalaryIncrementModule: React.FC = () => {
           <div key={i} className={`bg-gradient-to-br ${s.color} rounded-2xl p-4 text-white shadow-lg`}>
             <div className="flex items-center justify-between mb-3">
               <div className="w-9 h-9 bg-white/20 rounded-xl flex items-center justify-center">{s.icon}</div>
-              <span className="text-3xl font-black">{s.value}</span>
+              <span className="text-2xl font-extrabold">{s.value}</span>
             </div>
             <p className="text-xs font-bold text-white/80">{s.label}</p>
           </div>
@@ -240,7 +240,7 @@ export const SalaryIncrementModule: React.FC = () => {
             key={tab.id}
             onClick={() => setActiveTab(tab.id as any)}
             className={cn(
-              "px-4 py-2.5 rounded-2xl text-xs font-black flex items-center gap-2 transition-all shadow-sm",
+              "ui-tab shadow-sm",
               activeTab === tab.id
                 ? `${tabColorMap[tab.id]} shadow-lg`
                 : "bg-white text-slate-500 border border-slate-200 hover:bg-slate-50"
@@ -260,7 +260,7 @@ export const SalaryIncrementModule: React.FC = () => {
       </div>
 
       {/* Table Card */}
-      <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-2xl border border-[#e8edf7] shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden">
         {/* Toolbar */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 p-5 border-b border-slate-100">
           <div className="relative flex-1 w-full max-w-xs">
@@ -292,8 +292,8 @@ export const SalaryIncrementModule: React.FC = () => {
         {/* Table */}
         <div className="overflow-x-auto overflow-y-auto" style={{ maxHeight: "460px" }}>
           <table className="w-full text-sm border-collapse min-w-max">
-            <thead className="sticky top-0 z-10">
-              <tr className="bg-gradient-to-r from-blue-600 to-blue-500 text-white">
+            <thead className="sticky top-0 z-10 ui-thead">
+              <tr className="text-slate-500">
                 <th className="px-4 py-3.5 text-[10px] font-black uppercase tracking-wider text-left whitespace-nowrap">Unique No</th>
                 <th className="px-4 py-3.5 text-[10px] font-black uppercase tracking-wider text-left whitespace-nowrap">Employee</th>
                 <th className="px-4 py-3.5 text-[10px] font-black uppercase tracking-wider text-left whitespace-nowrap">Company</th>
@@ -307,19 +307,19 @@ export const SalaryIncrementModule: React.FC = () => {
                 <th className="px-4 py-3.5 text-[10px] font-black uppercase tracking-wider text-left whitespace-nowrap">HOD</th>
                 {/* Extra columns for mgmt tab */}
                 {(activeTab === "mgmt" || activeTab === "final" || activeTab === "history") && <>
-                  <th className="px-4 py-3.5 text-[10px] font-black uppercase tracking-wider text-right whitespace-nowrap bg-orange-500/30">HOD Amt</th>
-                  <th className="px-4 py-3.5 text-[10px] font-black uppercase tracking-wider text-left whitespace-nowrap bg-orange-500/30">HOD Feedback</th>
+                  <th className="px-4 py-3.5 text-[10px] font-black uppercase tracking-wider text-right whitespace-nowrap bg-orange-50 text-orange-600">HOD Amt</th>
+                  <th className="px-4 py-3.5 text-[10px] font-black uppercase tracking-wider text-left whitespace-nowrap bg-orange-50 text-orange-600">HOD Feedback</th>
                 </>}
                 {/* Extra columns for final tab */}
                 {(activeTab === "final" || activeTab === "history") && <>
-                  <th className="px-4 py-3.5 text-[10px] font-black uppercase tracking-wider text-right whitespace-nowrap bg-pink-500/30">Mgmt Amt</th>
-                  <th className="px-4 py-3.5 text-[10px] font-black uppercase tracking-wider text-left whitespace-nowrap bg-pink-500/30">Mgmt Feedback</th>
+                  <th className="px-4 py-3.5 text-[10px] font-black uppercase tracking-wider text-right whitespace-nowrap bg-pink-50 text-pink-600">Mgmt Amt</th>
+                  <th className="px-4 py-3.5 text-[10px] font-black uppercase tracking-wider text-left whitespace-nowrap bg-pink-50 text-pink-600">Mgmt Feedback</th>
                 </>}
                 {/* Extra columns for history tab */}
                 {activeTab === "history" && <>
-                  <th className="px-4 py-3.5 text-[10px] font-black uppercase tracking-wider text-left whitespace-nowrap bg-blue-700/40">Inc. Date</th>
-                  <th className="px-4 py-3.5 text-[10px] font-black uppercase tracking-wider text-right whitespace-nowrap bg-emerald-500/30">Inc. Amount</th>
-                  <th className="px-4 py-3.5 text-[10px] font-black uppercase tracking-wider text-right whitespace-nowrap bg-emerald-500/30">New Salary</th>
+                  <th className="px-4 py-3.5 text-[10px] font-black uppercase tracking-wider text-left whitespace-nowrap bg-blue-50 text-blue-600">Inc. Date</th>
+                  <th className="px-4 py-3.5 text-[10px] font-black uppercase tracking-wider text-right whitespace-nowrap bg-emerald-50 text-emerald-600">Inc. Amount</th>
+                  <th className="px-4 py-3.5 text-[10px] font-black uppercase tracking-wider text-right whitespace-nowrap bg-emerald-50 text-emerald-600">New Salary</th>
                   <th className="px-4 py-3.5 text-[10px] font-black uppercase tracking-wider text-center whitespace-nowrap">Next Inc. (Months)</th>
                   <th className="px-4 py-3.5 text-[10px] font-black uppercase tracking-wider text-left whitespace-nowrap">Note</th>
                 </>}

@@ -7,6 +7,7 @@ import {
   CheckCircle, X, Loader2, RefreshCw
 } from "lucide-react";
 import { cn } from "../lib/utils";
+import { PageHero, SecondaryButton, StatsRow } from "./PageKit";
 import { format } from "date-fns";
 
 const StatusBadge = ({ status }: { status: string }) => {
@@ -103,31 +104,31 @@ export const HistoryModule = () => {
   ];
 
   const totalRecords = leaveData.length + punchMissData.length + holidayData.length + outsideData.length;
+  const allStatuses = [
+    ...leaveData.map(d => d.status2),
+    ...punchMissData.map(d => d.status),
+    ...holidayData.map(d => d.status3),
+    ...outsideData.map(d => d.status),
+  ];
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500 max-w-7xl mx-auto">
+    <div className="space-y-6">
 
-      {/* Header */}
-      <div className="relative bg-white p-8 rounded-3xl border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden">
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="flex items-center gap-4">
-            <div className="p-3.5 rounded-2xl text-white shadow-lg bg-gradient-to-br from-slate-700 to-slate-900">
-              <HistoryIcon className="w-7 h-7" />
-            </div>
-            <div>
-              <h1 className="text-3xl font-black text-slate-900 tracking-tight">Request History</h1>
-              <p className="text-slate-500 font-medium mt-1">
-                {totalRecords} record{totalRecords === 1 ? "" : "s"} across all modules{isAdmin ? " · All employees" : ""}
-              </p>
-            </div>
-          </div>
-          <button onClick={fetchAll} className="w-fit px-4 py-2.5 bg-slate-50 text-slate-600 rounded-xl hover:bg-slate-100 transition-all flex items-center gap-2 font-bold text-sm border border-slate-200 shadow-sm active:scale-95">
-            <RefreshCw className={cn("w-4 h-4", isLoading && "animate-spin")} />
-            Refresh
-          </button>
-        </div>
-        <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-gradient-to-br from-slate-50 to-blue-50/30 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none" />
-      </div>
+      <PageHero
+        icon={HistoryIcon}
+        title="Request History"
+        subtitle={`${totalRecords} record${totalRecords === 1 ? "" : "s"} across all modules${isAdmin ? " · All employees" : ""}`}
+        actions={<SecondaryButton icon={RefreshCw} onClick={fetchAll} spinning={isLoading}>Refresh</SecondaryButton>}
+      />
+
+      <StatsRow
+        stats={[
+          { label: "Total Records", value: totalRecords, icon: HistoryIcon, color: "#1d4ed8" },
+          { label: "Pending", value: allStatuses.filter(s => (s || "Pending") === "Pending").length, icon: Clock, color: "#d97706" },
+          { label: "Approved", value: allStatuses.filter(s => s === "Work Done").length, icon: CheckCircle, color: "#059669" },
+          { label: "Rejected", value: allStatuses.filter(s => s === "Rejected").length, icon: X, color: "#e11d48" },
+        ]}
+      />
 
       {/* Module Tabs */}
       <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
@@ -136,8 +137,8 @@ export const HistoryModule = () => {
             key={tab.key}
             onClick={() => setActiveModule(tab.key)}
             className={cn(
-              "flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition-all border",
-              activeModule === tab.key ? "bg-slate-900 text-white border-slate-900 shadow-md" : "bg-white text-slate-500 border-slate-200 hover:bg-slate-50"
+              "ui-tab border",
+              activeModule === tab.key ? "bg-blue-600 text-white border-blue-600 shadow-sm" : "bg-white text-slate-500 border-slate-200 hover:bg-slate-50"
             )}
           >
             <tab.icon className="w-4 h-4" />
@@ -148,9 +149,9 @@ export const HistoryModule = () => {
       </div>
 
       {/* Table Card */}
-      <div className="bg-white rounded-3xl border border-slate-100 shadow-[0_8px_30px_rgb(0,0,0,0.04)] overflow-hidden">
+      <div className="bg-white rounded-2xl border border-[#e8edf7] shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden">
         {/* Toolbar */}
-        <div className="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="relative w-full sm:w-80">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
             <input
@@ -177,8 +178,8 @@ export const HistoryModule = () => {
                 key={f.key}
                 onClick={() => setStatusFilter(f.key)}
                 className={cn(
-                  "px-3.5 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider transition-all whitespace-nowrap",
-                  statusFilter === f.key ? "bg-slate-900 text-white shadow-sm" : "bg-slate-50 text-slate-500 hover:bg-slate-100 border border-slate-200"
+                  "ui-chip uppercase tracking-wider transition-all whitespace-nowrap",
+                  statusFilter === f.key ? "bg-blue-600 text-white shadow-sm" : "bg-slate-50 text-slate-500 hover:bg-slate-100 border border-slate-200"
                 )}
               >
                 {f.label}
@@ -192,7 +193,7 @@ export const HistoryModule = () => {
           {/* Leave */}
           {activeModule === "leave" && (
             <table className="w-full text-left border-collapse min-w-[900px]">
-              <thead className="sticky top-0 z-10" style={{ background: "linear-gradient(135deg, #eff6ff, #eef2ff)", borderBottom: "2px solid #bfdbfe" }}>
+              <thead className="sticky top-0 z-10 ui-thead">
                 <tr>
                   {["Date/Time", "Leave No", "Employee", "Reason", "Duration", "Medical", "Status"].map(h => (
                     <th key={h} className="px-5 py-4 text-xs font-bold text-slate-500 whitespace-nowrap">{h}</th>
@@ -210,7 +211,7 @@ export const HistoryModule = () => {
                     <td className="px-5 py-4 text-sm font-bold text-slate-800 whitespace-nowrap">{item.leaveNo}</td>
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white text-sm font-bold shrink-0 shadow-sm shadow-blue-100">{(item.nameOfEmployee || "?").charAt(0).toUpperCase()}</div>
+                        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center text-white text-sm font-bold shrink-0 shadow-sm shadow-blue-100">{(item.nameOfEmployee || "?").charAt(0).toUpperCase()}</div>
                         <div><p className="text-sm font-bold text-slate-800 whitespace-nowrap">{item.nameOfEmployee}</p><p className="text-[11px] text-slate-400 font-semibold">{item.employeeIdCode}</p></div>
                       </div>
                     </td>
@@ -238,7 +239,7 @@ export const HistoryModule = () => {
           {/* Punch Miss */}
           {activeModule === "punch-miss" && (
             <table className="w-full text-left border-collapse min-w-[1000px]">
-              <thead className="sticky top-0 z-10" style={{ background: "linear-gradient(135deg, #eff6ff, #eef2ff)", borderBottom: "2px solid #bfdbfe" }}>
+              <thead className="sticky top-0 z-10 ui-thead">
                 <tr>
                   {["PM No", "In/Out", "Date", "Employee", "Reason", "Time", "Photo", "Status"].map(h => (
                     <th key={h} className="px-6 py-4 text-xs font-bold text-slate-500 whitespace-nowrap text-center">{h}</th>
@@ -257,7 +258,7 @@ export const HistoryModule = () => {
                     <td className="px-6 py-4 text-xs font-black text-blue-600 text-center whitespace-nowrap">{item.date}</td>
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3 justify-center">
-                        <div className="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm shadow-sm shadow-blue-100 text-white" style={{ background: "linear-gradient(135deg, #1d4ed8, #4f46e5)" }}>{(item.name || "?").charAt(0)}</div>
+                        <div className="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm shadow-sm shadow-blue-100 text-white" style={{ background: "linear-gradient(135deg, #3b82f6, #6366f1)" }}>{(item.name || "?").charAt(0)}</div>
                         <div><p className="text-sm font-bold text-slate-800">{item.name}</p><p className="text-[10px] text-slate-400 font-bold">{item.employeeId}</p></div>
                       </div>
                     </td>
@@ -280,7 +281,7 @@ export const HistoryModule = () => {
           {/* Outside Duty */}
           {activeModule === "outside-duty" && (
             <table className="w-full text-left border-collapse min-w-[1000px]">
-              <thead className="sticky top-0 z-10" style={{ background: "linear-gradient(135deg, #eff6ff, #eef2ff)", borderBottom: "2px solid #bfdbfe" }}>
+              <thead className="sticky top-0 z-10 ui-thead">
                 <tr>
                   {["Timestamp", "Unique No.", "Employee", "Date", "Time", "What", "Remark", "Image", "Status"].map(h => (
                     <th key={h} className="px-4 py-4 text-[10px] font-bold text-slate-500 uppercase tracking-widest whitespace-nowrap">{h}</th>
@@ -298,7 +299,7 @@ export const HistoryModule = () => {
                     <td className="px-4 py-3.5"><span className="px-2.5 py-1 bg-blue-50 text-blue-700 rounded-lg text-[11px] font-black whitespace-nowrap">{item.uniqueNo || "—"}</span></td>
                     <td className="px-4 py-3.5">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-xl flex items-center justify-center text-white text-xs font-black shadow-sm shadow-blue-100 shrink-0" style={{ background: "linear-gradient(135deg, #1d4ed8, #4f46e5)" }}>{(item.nameOfEmployee || "?").charAt(0).toUpperCase()}</div>
+                        <div className="w-8 h-8 rounded-xl flex items-center justify-center text-white text-xs font-black shadow-sm shadow-blue-100 shrink-0" style={{ background: "linear-gradient(135deg, #3b82f6, #6366f1)" }}>{(item.nameOfEmployee || "?").charAt(0).toUpperCase()}</div>
                         <p className="text-sm font-bold text-slate-800 whitespace-nowrap">{item.nameOfEmployee || "—"}</p>
                       </div>
                     </td>
@@ -323,7 +324,7 @@ export const HistoryModule = () => {
           {/* Work From Home */}
           {activeModule === "wfh" && (
             <table className="w-full text-left border-collapse min-w-[900px]">
-              <thead className="sticky top-0 z-10" style={{ background: "linear-gradient(135deg, #eff6ff, #eef2ff)", borderBottom: "2px solid #bfdbfe" }}>
+              <thead className="sticky top-0 z-10 ui-thead">
                 <tr>
                   {["HW No", "Date Range", "Employee", "Type", "Days", "Reason", "Status"].map(h => (
                     <th key={h} className="px-6 py-4 text-xs font-bold text-slate-500 whitespace-nowrap text-center">{h}</th>
@@ -344,7 +345,7 @@ export const HistoryModule = () => {
                     </td>
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3 justify-center">
-                        <div className="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm shadow-sm shadow-blue-100 text-white" style={{ background: "linear-gradient(135deg, #1d4ed8, #4f46e5)" }}>{(item.name || "?").charAt(0)}</div>
+                        <div className="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm shadow-sm shadow-blue-100 text-white" style={{ background: "linear-gradient(135deg, #3b82f6, #6366f1)" }}>{(item.name || "?").charAt(0)}</div>
                         <div><p className="text-sm font-bold text-slate-800">{item.name}</p><p className="text-[10px] text-slate-400 font-bold">{item.employeeId}</p></div>
                       </div>
                     </td>
