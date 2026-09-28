@@ -95,7 +95,7 @@ function doPost(e) {
         result = getData(ss, 'Attendance', request.employeeId);
         break;
       case 'getSalaryRecords':
-        result = getData(ss, 'Salary Paid Records', request.employeeId);
+        result = getData(ss, 'Salary Paid Records', request.employeeId, request.employeeName);
         break;
       case 'getSalaryIncrements':
         result = getData(ss, 'Salary Increment', request.employeeId);
@@ -179,7 +179,7 @@ function login(ss, employeeId, password) {
   return { success: false, error: "Invalid credentials" };
 }
 
-function getData(ss, sheetName, employeeId) {
+function getData(ss, sheetName, employeeId, employeeName) {
   const sheet = ss.getSheetByName(sheetName);
   if (!sheet) return [];
 
@@ -191,6 +191,13 @@ function getData(ss, sheetName, employeeId) {
     const val = h.toLowerCase();
     return val.includes('employee id') || val.includes('emp id') || val.includes('employee code') || val.includes('emp code');
   });
+
+  // Sheets without an Employee ID column (e.g. Salary Paid Records) — filter by employee name instead
+  const nameIdx = headers.findIndex(h => {
+    const val = h.toString().toLowerCase();
+    return val.includes('naam') || val.includes('employee name') || val.includes('name of employee');
+  });
+  const norm = v => v.toString().trim().toLowerCase().replace(/\s+/g, ' ');
 
   for (let i = index + 1; i < data.length; i++) {
     const row = {};
@@ -204,7 +211,9 @@ function getData(ss, sheetName, employeeId) {
       row[key] = data[i][idx];
     });
 
-    if (!employeeId || (empIdIdx !== -1 && data[i][empIdIdx].toString() === employeeId.toString())) {
+    const matchesId = empIdIdx !== -1 && data[i][empIdIdx].toString() === (employeeId || '').toString();
+    const matchesName = empIdIdx === -1 && nameIdx !== -1 && employeeName && norm(data[i][nameIdx]) === norm(employeeName);
+    if (!employeeId || matchesId || matchesName) {
       row._row = i + 1;
       results.push(row);
     }

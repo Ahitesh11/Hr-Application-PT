@@ -1,7 +1,7 @@
 import React from "react";
 import { SalaryRecord } from "../types";
 import { format } from "date-fns";
-import { Printer, X, Shield, CreditCard, Download, User, Calendar, MapPin, Briefcase } from "lucide-react";
+import { Printer, X, Shield, CreditCard, Briefcase, Clock } from "lucide-react";
 import { cn } from "../lib/utils";
 
 
@@ -10,36 +10,30 @@ interface SalarySlipProps {
   onClose: () => void;
 }
 
-export const SalarySlip: React.FC<SalarySlipProps> = ({ record, onClose }) => {
-  const r = record as any;
+// Parse sheet display values like "₹12,345.00" / "12,345" into numbers
+export const num = (v?: string) => parseFloat((v || "").toString().replace(/[^0-9.-]/g, "")) || 0;
+export const inr = (v?: string) => `₹${num(v).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+export const empName = (r: SalaryRecord) => r.employeeNaam || r.employeeName || "";
 
+export const SalarySlip: React.FC<SalarySlipProps> = ({ record, onClose }) => {
   const handlePrint = () => window.print();
 
-  const handleDownload = () => {
-    // Generate simple PDF-like view for download (HTML fallback)
-    window.print();
-  };
-
+  // Earnings side builds up to "Gross Salary"; time bank discrepancy is signed (+/-)
   const gross = [
-    { label: "Basic Pay", value: parseFloat(record.basic || "0") },
-    { label: "HRA", value: parseFloat(record.hra || "0") },
-    { label: "Conveyance", value: parseFloat(record.conveyance || "0") },
-    { label: "Medical Allowance", value: parseFloat(record.medicalAllowance || "0") },
-    { label: "Special Allowance", value: parseFloat(record.specialAllowance || "0") },
-    { label: "Other Allowances", value: parseFloat(record.otherAllowances || "0") },
-    { label: "Overtime / Additional", value: parseFloat(r.addAmount || "0") },
-  ].filter(e => e.value > 0);
+    { label: "Total Salary (Payable Days)", value: num(record.totalSalary) },
+    { label: "OT Salary", value: num(record.otSalary) },
+    { label: "Time Bank Adjustment", value: num(record.netDiscrepancyInAmount) },
+  ].filter(e => e.value !== 0);
 
   const deductions = [
-    { label: "PF (Employee 12%)", value: parseFloat(record.employeeContri12 || "0") },
-    { label: "ESIC (Employee 0.75%)", value: parseFloat(record.employeeESIC075 || "0") },
-    { label: "Advance Recovery", value: parseFloat(r.advanceSalary || "0") },
-    { label: "PF Loan Recovery", value: parseFloat(r.pfLoanRecovery || "0") },
+    { label: "PF (12%)", value: num(record.pf12) },
+    { label: "ESIC (0.75%)", value: num(record.esic075) },
+    { label: "Advance", value: num(record.advance) },
   ].filter(d => d.value > 0);
 
-  const totalGross = gross.reduce((s, e) => s + e.value, 0);
+  const totalGross = num(record.grossSalary) || gross.reduce((s, e) => s + e.value, 0);
   const totalDeductions = deductions.reduce((s, d) => s + d.value, 0);
-  const netPay = parseFloat(record.payment || "0") || (totalGross - totalDeductions);
+  const netPay = num(record.netSalary) || (totalGross - totalDeductions);
 
   const fmt = (v: number) => v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -97,44 +91,56 @@ export const SalarySlip: React.FC<SalarySlipProps> = ({ record, onClose }) => {
           <div className="bg-pink-50/20 px-10 py-8 border-b border-pink-100">
             <div className="flex items-center gap-5 mb-8">
               <div className="w-14 h-14 bg-white rounded-2xl border border-pink-100 flex items-center justify-center text-pink-600 font-black text-xl shadow-sm">
-                {(record.employeeName || "E").charAt(0)}
+                {(empName(record) || "E").charAt(0)}
               </div>
               <div className="flex-1">
-                <h2 className="text-xl font-black text-slate-900">{record.employeeName}</h2>
+                <h2 className="text-xl font-black text-slate-900">{empName(record)}</h2>
                 <div className="flex items-center gap-2 mt-1">
                   <Briefcase className="w-3 h-3 text-slate-400" />
                   <p className="text-xs font-bold text-slate-500">{record.designation}</p>
                 </div>
               </div>
               <div className="text-right">
-                <p className="text-[10px] text-slate-400 font-black uppercase tracking-widest">Employee ID</p>
-                <p className="text-lg font-black text-pink-600">{record.employeeCode}</p>
+                <p className="text-[10px] text-slate-400 font-black uppercase tracking-widest">Monthly Salary</p>
+                <p className="text-lg font-black text-pink-600">₹{fmt(num(record.monthlySalary))}</p>
               </div>
             </div>
 
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <InfoCell label="Date of Joining" value={record.joiningDate} icon={Calendar} />
-              <InfoCell label="Payment Mode" value={record.mode} icon={CreditCard} />
-              <InfoCell label="Bank Name" value={record.bankName} icon={Briefcase} />
-              <InfoCell label="Account No." value={record.bankAccountNumber} icon={CreditCard} />
-              <InfoCell label="IFSC Code" value={record.ifscCode} icon={MapPin} />
-              <InfoCell label="UAN Number" value={record.uan} icon={User} />
-              <InfoCell label="ESIC ID" value={record.insuranceId} icon={Shield} />
-              <InfoCell label="Email ID" value={record.email} icon={User} />
+              <InfoCell label="Req Hr / Day" value={record.reqHrDay} icon={Clock} />
+              <InfoCell label="Per Day Salary" value={inr(record.perDaySalary)} icon={CreditCard} />
+              <InfoCell label="Per Hr Rate" value={inr(record.perHrRate)} icon={CreditCard} />
+              <InfoCell label="Per Min Rate" value={inr(record.perMinRate)} icon={CreditCard} />
             </div>
           </div>
 
           {/* Attendance Stats */}
           <div className="px-10 py-6 bg-white border-b border-slate-50">
-            <div className="grid grid-cols-3 lg:grid-cols-5 gap-4">
+            <div className="grid grid-cols-3 lg:grid-cols-6 gap-4">
               {[
-                { label: "Working Days", value: record.calculationDays, color: "bg-slate-50 text-slate-600" },
-                { label: "Present Days", value: record.noOfDaysPresent, color: "bg-pink-50 text-pink-600" },
-                { label: "LWP / Absent", value: r.lwp || "0", color: "bg-red-50 text-red-600" },
-                { label: "Total Paid", value: record.totalActual, color: "bg-emerald-50 text-emerald-600" },
-                { label: "Gross Salary", value: `₹${fmt(totalGross)}`, color: "bg-pink-600 text-white" },
+                { label: "Present Days", value: record.presentDays, color: "bg-pink-50 text-pink-600" },
+                { label: "Total Absent", value: record.totalAbsent, color: "bg-red-50 text-red-600" },
+                { label: "Half Day", value: record.halfDay05, color: "bg-amber-50 text-amber-600" },
+                { label: "Extra Working", value: record.extraWorking, color: "bg-blue-50 text-blue-600" },
+                { label: "OT", value: record.ot, color: "bg-violet-50 text-violet-600" },
+                { label: "Payable Days", value: record.totalDayOfPayable, color: "bg-emerald-50 text-emerald-600" },
               ].map((s, i) => (
                 <div key={i} className={cn("rounded-2xl px-4 py-3.5 text-center shadow-sm border border-transparent", s.color)}>
+                  <p className="text-[9px] font-black uppercase tracking-widest opacity-70 mb-1">{s.label}</p>
+                  <p className="text-sm font-black">{s.value || "0"}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* Time Bank */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
+              {[
+                { label: "Total Time Bank", value: record.totalTimeBank },
+                { label: "Late In", value: record.lateIn },
+                { label: "Early Out", value: record.earlyOut },
+                { label: "Net Discrepancy (Min)", value: record.netDiscrepancyInMinutes },
+              ].map((s, i) => (
+                <div key={i} className="rounded-2xl px-4 py-3 text-center bg-slate-50 text-slate-600">
                   <p className="text-[9px] font-black uppercase tracking-widest opacity-70 mb-1">{s.label}</p>
                   <p className="text-sm font-black">{s.value || "0"}</p>
                 </div>
@@ -154,12 +160,12 @@ export const SalarySlip: React.FC<SalarySlipProps> = ({ record, onClose }) => {
                   {gross.map(e => (
                     <div key={e.label} className="flex justify-between px-6 py-3.5 hover:bg-emerald-50/30 transition-colors">
                       <span className="text-[11px] font-bold text-slate-600">{e.label}</span>
-                      <span className="text-[11px] font-black text-slate-900">₹{fmt(e.value)}</span>
+                      <span className={cn("text-[11px] font-black", e.value < 0 ? "text-red-600" : "text-slate-900")}>{e.value < 0 ? "−" : ""}₹{fmt(Math.abs(e.value))}</span>
                     </div>
                   ))}
                 </div>
                 <div className="bg-emerald-50 border-t border-emerald-100 px-6 py-4 flex justify-between items-center">
-                  <span className="text-[11px] font-black text-emerald-700 uppercase tracking-widest">Total Earnings</span>
+                  <span className="text-[11px] font-black text-emerald-700 uppercase tracking-widest">Gross Salary</span>
                   <span className="text-base font-black text-emerald-700">₹{fmt(totalGross)}</span>
                 </div>
               </div>

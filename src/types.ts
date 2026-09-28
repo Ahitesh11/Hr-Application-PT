@@ -148,6 +148,36 @@ export interface Attendance {
 }
 
 export interface SalaryRecord {
+  // ── "Salary Paid Records" sheet columns (camelized headers) ──
+  sNo?: string;
+  employeeNaam?: string;
+  monthlySalary?: string;
+  reqHrDay?: string;
+  perHrRate?: string;
+  perMinRate?: string;
+  presentDays?: string;
+  totalAbsent?: string;
+  outsderEmployee?: string;
+  halfDay05?: string;
+  extraWorking?: string;
+  ot?: string;
+  otSalary?: string;
+  perDaySalary?: string;
+  totalDayOfPayable?: string;
+  totalSalary?: string;
+  totalTimeBank?: string;
+  lateIn?: string;
+  earlyOut?: string;
+  netDiscrepancyInMinutes?: string;
+  netDiscrepancyInAmount?: string;
+  adjustedSalaryAfterTimeBank?: string;
+  grossSalary?: string;
+  pf12?: string;
+  esic075?: string;
+  advance?: string;
+  netSalary?: string;
+  submittedAt?: string;
+  // ── legacy fields ──
   employeeCode: string;
   employeeName: string;
   company: string;

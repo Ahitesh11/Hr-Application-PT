@@ -85,9 +85,9 @@ export const api = {
     return Array.isArray(res) ? res : [];
   },
 
-  getSalaryRecords: async (employeeId?: string): Promise<SalaryRecord[]> => {
+  getSalaryRecords: async (employeeId?: string, employeeName?: string): Promise<SalaryRecord[]> => {
     if (useMock) return [];
-    const res = await callGas("getSalaryRecords", { employeeId });
+    const res = await callGas("getSalaryRecords", { employeeId, employeeName });
     return Array.isArray(res) ? res : [];
   },
 
